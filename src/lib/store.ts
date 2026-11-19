@@ -1,0 +1,186 @@
+import { useSyncExternalStore } from 'react';
+import {
+  createJourney,
+  restartJourney,
+  setPledge,
+  startJourney,
+  togglePledge,
+  updateJourneyIdentity,
+} from './journey';
+import { sanitizeEntries, sanitizeEntry, sanitizeJourney, sanitizeState } from './sanitize';
+import type { AppState, Entry, Journey, JourneyKind, NewEntry } from './types';
+import { createEntry } from './types';
+
+const STORAGE_KEY = 'amparo.state.v1';
+
+function emptyState(): AppState {
+  return { version: 1, entries: [], journey: createJourney(), readings: [] };
+}
+
+function readState(): AppState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return emptyState();
+    return sanitizeState(JSON.parse(raw));
+  } catch {
+    return emptyState();
+  }
+}
+
+let state: AppState = typeof localStorage === 'undefined' ? emptyState() : readState();
+const listeners = new Set<() => void>();
+
+function persist(next: AppState) {
+  state = next;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Armazenamento cheio ou indisponível: mantém a sessão em memória.
+  }
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getSnapshot(): AppState {
+  return state;
+}
+
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+export function addEntry(input: NewEntry): Entry {
+  const entry = sanitizeEntry(createEntry(input));
+  persist({ ...state, entries: [entry, ...state.entries] });
+  return entry;
+}
+
+export function updateEntry(id: string, input: NewEntry): void {
+  persist({
+    ...state,
+    entries: state.entries.map((entry) =>
+      entry.id === id ? sanitizeEntry({ ...entry, ...input, id: entry.id }) : entry,
+    ),
+  });
+}
+
+export function deleteEntry(id: string): void {
+  persist({ ...state, entries: state.entries.filter((entry) => entry.id !== id) });
+}
+
+export function startJourneyNow(
+  options: { label?: string; kind?: JourneyKind | null; startedAt?: string } = {},
+): void {
+  persist({ ...state, journey: startJourney(state.journey, options.startedAt, options) });
+}
+
+export function restartJourneyNow(): void {
+  persist({ ...state, journey: restartJourney(state.journey) });
+}
+
+export function updateJourneyNow(patch: { label?: string; kind?: JourneyKind | null }): void {
+  persist({ ...state, journey: updateJourneyIdentity(state.journey, patch) });
+}
+
+export function togglePledgeNow(): void {
+  persist({ ...state, journey: togglePledge(state.journey) });
+}
+
+export function setPledgeNow(kept: boolean): void {
+  persist({ ...state, journey: setPledge(state.journey, kept) });
+}
+
+/** Marca/desmarca que a mensagem do dia foi lida. Não há sequência a perder. */
+export function toggleReadingNow(date: string): void {
+  const has = state.readings.includes(date);
+  const readings = has
+    ? state.readings.filter((day) => day !== date)
+    : [...state.readings, date].sort((a, b) => b.localeCompare(a));
+  persist({ ...state, readings });
+}
+
+export function replaceState(next: AppState): void {
+  persist(sanitizeState(next));
+}
+
+export function eraseEverything(): void {
+  persist(emptyState());
+}
+
+export function exportPayload(): string {
+  return JSON.stringify(
+    {
+      app: 'amparo',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      entries: state.entries,
+      journey: state.journey,
+      readings: state.readings,
+    },
+    null,
+    2,
+  );
+}
+
+export type ImportSummary = {
+  entries: Entry[];
+  journey: Journey;
+  readings: string[];
+};
+
+/** Lê um backup exportado pelo próprio app, sem confiar no conteúdo. */
+export function parseBackup(raw: string): ImportSummary {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error('O arquivo não é um JSON válido.');
+  }
+
+  if (typeof parsed !== 'object' || parsed === null) {
+    throw new Error('O arquivo não parece um backup do Amparo.');
+  }
+
+  const source = parsed as Record<string, unknown>;
+  const hasEntries = Array.isArray(source.entries);
+  const hasJourney = typeof source.journey === 'object' && source.journey !== null;
+  if (!hasEntries && !hasJourney) {
+    throw new Error('O arquivo não parece um backup do Amparo.');
+  }
+  if (source.app !== undefined && source.app !== 'amparo') {
+    throw new Error('Este backup veio de outro aplicativo.');
+  }
+
+  const entries = sanitizeEntries(source.entries);
+  const journey = sanitizeJourney(source.journey);
+  // Aceita também backups antigos, que guardavam as leituras em `meditations`.
+  const readings = sanitizeState({ readings: source.readings ?? source.meditations }).readings;
+  return { entries, journey, readings };
+}
+
+/** Mescla um backup: nunca duplica registro e preserva a jornada atual. */
+export function mergeBackup(backup: ImportSummary): { added: number; total: number } {
+  const byId = new Map(state.entries.map((entry) => [entry.id, entry]));
+  let added = 0;
+  for (const entry of backup.entries) {
+    if (byId.has(entry.id)) continue;
+    byId.set(entry.id, entry);
+    added += 1;
+  }
+
+  const entries = [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const journey =
+    state.journey.startedAt || state.journey.previous.length > 0 ? state.journey : backup.journey;
+  const readings = [...new Set([...state.readings, ...backup.readings])].sort((a, b) =>
+    b.localeCompare(a),
+  );
+
+  persist({ version: 1, entries, journey, readings });
+  return { added, total: entries.length };
+}
