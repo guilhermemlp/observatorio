@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { isoDate } from '../lib/date';
-import { addEntry, updateEntry } from '../lib/store';
-import type { NewEntry } from '../lib/types';
+import { addEntry, updateEntry, useAppState } from '../lib/store';
+import type { Entry, NewEntry } from '../lib/types';
 import { Button, Card, Scale, Title } from '../components/ui';
 import { parseSleepHours } from './entry-form';
 
@@ -18,11 +18,39 @@ const TEN = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 
 type Extras = { energy: number | null; sleep: string; urge: number | null; note: string };
 
-type Session = { id: string | null; mood: number | null; extras: Extras; open: boolean };
+type Session = {
+  id: string | null;
+  mood: number | null;
+  extras: Extras;
+  open: boolean;
+  /** Hora do registro que já existia ao abrir a tela. `null` quando foi salvo aqui agora. */
+  restoredAt: string | null;
+};
 
 const EMPTY_EXTRAS: Extras = { energy: null, sleep: '', urge: null, note: '' };
 
-const INITIAL: Session = { id: null, mood: null, extras: EMPTY_EXTRAS, open: false };
+const INITIAL: Session = { id: null, mood: null, extras: EMPTY_EXTRAS, open: false, restoredAt: null };
+
+/** Retoma o registro mais recente de hoje: reabrir o app não pode parecer que apagou o registro. */
+function sessionFrom(entry: Entry | undefined): Session {
+  if (!entry) return INITIAL;
+  return {
+    id: entry.id,
+    mood: entry.mood,
+    extras: {
+      energy: entry.energy,
+      sleep: entry.sleepHours === null ? '' : String(entry.sleepHours).replace('.', ','),
+      urge: entry.urge,
+      note: entry.note,
+    },
+    open: false,
+    restoredAt: entry.createdAt,
+  };
+}
+
+function timeOf(iso: string): string {
+  return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
 
 /**
  * Registro de um toque. O detalhamento é opcional e sempre pode ser feito depois:
@@ -32,10 +60,13 @@ const INITIAL: Session = { id: null, mood: null, extras: EMPTY_EXTRAS, open: fal
  * sono) não se sobrescrevam com valores defasados do render anterior.
  */
 export function QuickCheckIn() {
-  const [session, setSession] = useState<Session>(INITIAL);
-  const latest = useRef<Session>(INITIAL);
+  const { entries } = useAppState();
+  const [session, setSession] = useState<Session>(() =>
+    sessionFrom(entries.find((entry) => entry.date === isoDate())),
+  );
+  const latest = useRef<Session>(session);
 
-  const input = (mood: number, extras: Extras): NewEntry => ({
+  const input = (mood: number | null, extras: Extras): NewEntry => ({
     date: isoDate(),
     mood,
     energy: extras.energy,
@@ -53,7 +84,7 @@ export function QuickCheckIn() {
   };
 
   const persist = (next: Session) => {
-    if (next.id === null || next.mood === null) return;
+    if (next.id === null) return;
     updateEntry(next.id, input(next.mood, next.extras));
   };
 
@@ -62,10 +93,10 @@ export function QuickCheckIn() {
     const next = { ...current, mood };
     if (current.id === null) {
       const entry = addEntry(input(mood, current.extras));
-      apply({ ...next, id: entry.id });
+      apply({ ...next, id: entry.id, restoredAt: null });
       return;
     }
-    apply(next);
+    apply({ ...next, restoredAt: null });
     persist(next);
   };
 
@@ -76,8 +107,9 @@ export function QuickCheckIn() {
     persist(next);
   };
 
-  const { mood, extras, open } = session;
-  const saved = session.id !== null && mood !== null;
+  const { mood, extras, open, restoredAt } = session;
+  const hasEntry = session.id !== null;
+  const justSaved = hasEntry && restoredAt === null;
 
   return (
     <Card>
@@ -114,12 +146,14 @@ export function QuickCheckIn() {
       </div>
 
       <p aria-live="polite" className="mt-3 text-sm leading-relaxed text-ink-500">
-        {saved
+        {justSaved
           ? 'Guardado. Toque em outro rosto se quiser corrigir — não há nada a perder.'
-          : 'Sem cobrança: um toque já vale como registro do dia.'}
+          : hasEntry && restoredAt
+            ? `Registrado hoje às ${timeOf(restoredAt)}. Toque em outro rosto se quiser corrigir.`
+            : 'Sem cobrança: um toque já vale como registro do dia.'}
       </p>
 
-      {saved ? (
+      {hasEntry ? (
         <div className="mt-3">
           <Button variant="secondary" onClick={() => apply({ ...latest.current, open: !open })}>
             {open ? 'Fechar detalhes' : 'Detalhar (opcional)'}
@@ -127,7 +161,7 @@ export function QuickCheckIn() {
         </div>
       ) : null}
 
-      {saved && open ? (
+      {hasEntry && open ? (
         <div className="mt-5 space-y-5 border-t border-sand-200 pt-5">
           <Scale
             legend="Energia"

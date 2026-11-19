@@ -23,15 +23,21 @@ export function dayMood(entries: Entry[] | undefined): number | null {
   return measure((entries ?? []).map((entry) => entry.mood)).avg;
 }
 
-export function moodBar(mood: number | null): { height: number; className: string; title: string } {
+export function moodBar(mood: number | null): {
+  height: number;
+  className: string;
+  title: string;
+  absent: boolean;
+} {
+  // Ausente não desenha barra: um toco no chão do gráfico é lido como "humor baixo".
   if (mood === null) {
-    return { height: 4, className: 'bg-sand-200', title: 'sem humor informado' };
+    return { height: 0, className: '', title: 'sem registro neste dia', absent: true };
   }
   const height = 12 + ((mood + 3) / 6) * 52;
   const className =
     mood >= 2 ? 'bg-sage-500' : mood >= 0 ? 'bg-sage-300' : mood >= -2 ? 'bg-clay-400' : 'bg-clay-500';
   const label = mood.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return { height, className, title: `humor ${mood > 0 ? `+${label}` : label}` };
+  return { height, className, title: `humor ${mood > 0 ? `+${label}` : label}`, absent: false };
 }
 
 export function groupByDate(entries: Entry[]): Map<string, Entry[]> {

@@ -5,6 +5,10 @@ relatarem a mesma necessidade. O resto é gosto, não demanda.
 
 Formato: data · ideia · de onde veio · o que ela resolveria para quem.
 
+- 19/11/2026 · **Tema escuro / modo noturno** · decisão consciente: **não agora**. As cores vêm de
+  tokens, mas `bg-white/70` está espalhado em dezenas de pontos; um tema escuro de verdade é uma
+  varredura de 4–6h e dobra a superfície de teste visual. Reavaliar quando alguém relatar uso
+  noturno **e** o Amparo tiver 10 usuários.
 - 19/11/2026 · Lembrete diário opcional (notificação local) · não implementado · sem isso, quem
   esquece não volta. Avaliar depois de medir retorno de 7 dias.
 - 19/11/2026 · Sincronizar entre aparelhos · ideia antiga (afetivo/espaco) · só faz sentido depois

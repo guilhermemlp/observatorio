@@ -77,15 +77,17 @@ export function PatternsPage() {
                 {summary.registeredDays} de {WINDOW_DAYS} dias com registro
               </span>
             </div>
-            <div className="mt-4 flex h-20 items-end gap-1">
+            <div className="mt-4 flex h-20 items-end gap-1 border-b border-sand-200">
               {days.map((day) => {
                 const bar = moodBar(dayMood(byDate.get(day)));
                 return (
                   <div key={day} className="flex flex-1 flex-col items-center justify-end gap-1" title={`${shortDateBR(day)} — ${bar.title}`}>
-                    <div
-                      className={`w-full rounded-t-md ${bar.className}`}
-                      style={{ height: `${bar.height}px` }}
-                    />
+                    {bar.absent ? null : (
+                      <div
+                        className={`w-full rounded-t-md ${bar.className}`}
+                        style={{ height: `${bar.height}px` }}
+                      />
+                    )}
                   </div>
                 );
               })}

@@ -46,21 +46,21 @@ export function App() {
   }, []);
 
   return (
-    <div className="print-page mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pb-24">
+    <div className="print-page mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
       <div className="no-print flex items-center justify-between py-4">
         <button
           type="button"
           onClick={() => navigate('/hoje')}
           className="flex items-baseline gap-2"
-          aria-label="Ir para Hoje"
         >
           <span className="font-serif text-lg tracking-tight text-ink-900">Amparo</span>
           <span className="text-[10px] tracking-[0.18em] text-ink-300 uppercase">diário</span>
+          <span className="sr-only">— ir para o início</span>
         </button>
         <button
           type="button"
           onClick={() => navigate('/ajustes')}
-          className={`min-h-9 rounded-full px-3 text-xs ${
+          className={`min-h-11 rounded-full px-3 text-xs ${
             route === '/ajustes' ? 'bg-sand-200 text-ink-700' : 'text-ink-300 hover:bg-sand-100'
           }`}
         >

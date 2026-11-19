@@ -16,13 +16,15 @@
   --color-sage-600: #47624d;
   --color-sage-700: #364b3c;
 
+  /* Todos os tons de texto passam em AA (≥4,5:1) sobre areia e sobre branco.
+     ink-300 é o piso: rótulos de 10–11px são lidos no celular, no escuro, com sono. */
   --color-ink-900: #22251f;
   --color-ink-700: #41463d;
-  --color-ink-500: #6b7064;
-  --color-ink-300: #9aa093;
+  --color-ink-500: #575c51;
+  --color-ink-300: #6b7164;
 
   --color-clay-400: #c98a6b;
-  --color-clay-500: #b0704f;
+  --color-clay-500: #9c5c38;
 
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;

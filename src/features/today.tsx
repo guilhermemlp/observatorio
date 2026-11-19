@@ -80,7 +80,7 @@ export function TodayPage() {
             {week.registeredDays} de {WEEK_DAYS} dias
           </span>
         </div>
-        <div className="mt-4 flex h-16 items-end gap-1">
+        <div className="mt-4 flex h-16 items-end gap-1 border-b border-sand-200">
           {days.map((day) => {
             const bar = moodBar(dayMood(week.byDate.get(day)));
             return (
@@ -89,10 +89,12 @@ export function TodayPage() {
                 className="flex flex-1 flex-col items-center justify-end"
                 title={bar.title}
               >
-                <div
-                  className={`w-full rounded-t-md ${bar.className}`}
-                  style={{ height: `${bar.height}px` }}
-                />
+                {bar.absent ? null : (
+                  <div
+                    className={`w-full rounded-t-md ${bar.className}`}
+                    style={{ height: `${bar.height}px` }}
+                  />
+                )}
               </div>
             );
           })}
@@ -102,6 +104,9 @@ export function TodayPage() {
           <span>hoje</span>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-ink-500">
+          Dias sem barra são dias sem registro — não dias ruins.
+        </p>
+        <p className="mt-1 text-sm leading-relaxed text-ink-500">
           Uma página com o que você registrou, pronta para imprimir ou salvar em PDF e levar a uma
           conversa clínica.
         </p>
