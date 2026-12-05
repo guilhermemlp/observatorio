@@ -7,6 +7,7 @@ import { PatternsPage } from './features/patterns';
 import { SettingsPage } from './features/settings';
 import { TodayPage } from './features/today';
 import { WeekPage } from './features/week';
+import { MonitoringPage } from './features/monitoring';
 import { ROUTES, currentRoute, navigate, type Route } from './lib/router';
 
 const NAV_ROUTES = ROUTES.filter((route) => route.path !== '/ajustes');
@@ -29,6 +30,8 @@ function pageFor(route: Route) {
       return <SettingsPage />;
     case '/semana':
       return <WeekPage />;
+    case '/monitoramento':
+      return <MonitoringPage />;
   }
 }
 
