@@ -173,7 +173,7 @@ export function MonitoringPage() {
           <YesNo label="Conseguiu procurar apoio ou usar suas ferramentas de recuperação?" value={signals.soughtSupport} onChange={v=>patch({soughtSupport:v})}/>
         </div>
       </Card>
-      <Button block onClick={saveDaily}>Salvar sinais do dia</Button>
+      <Button className="w-full" onClick={saveDaily}>Salvar sinais do dia</Button>
       {saved && <p role="status" className="text-sm text-sage-700">{message}</p>}
     </>}
 
@@ -198,6 +198,15 @@ export function MonitoringPage() {
         <Button block onClick={saveEvent} disabled={!category.trim() && !before.trim() && !during.trim() && !after.trim()}>Salvar evento</Button>
         {message && <p role="status" className="text-sm text-sage-700">{message}</p>}
       </div>
+    </Card>
+    <Card>
+      <Title>Eventos registrados</Title>
+      {events.length === 0 ? <p className="mt-2 text-sm text-ink-400">Nenhum evento registrado ainda.</p> : <ul className="mt-3 space-y-3">{events.map(event => <li key={event.id} className="border-b border-sand-100 pb-3 last:border-0">
+        <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-medium text-ink-700">{event.category || 'Evento sem categoria'}</p><p className="text-xs text-ink-400">{event.date} · {event.kind.replace('_', ' ')}</p></div><button type="button" onClick={() => deleteBehaviorEvent(event.id)} className="min-h-9 px-2 text-xs text-ink-400">Apagar</button></div>
+        {event.before && <p className="mt-2 text-xs text-ink-500"><strong>Antes:</strong> {event.before}</p>}
+        {event.during && <p className="mt-1 text-xs text-ink-500"><strong>Durante:</strong> {event.during}</p>}
+        {event.after && <p className="mt-1 text-xs text-ink-500"><strong>Depois:</strong> {event.after}</p>}
+      </li>)}</ul>}
     </Card>}
 
     {tab === 'medicacao' && <>
