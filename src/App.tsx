@@ -35,7 +35,6 @@ export function App(){
  const importRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(store));},[store]);
  const latest=useMemo(()=>[...store.daily].sort((a,b)=>b.date.localeCompare(a.date))[0],[store.daily]);
- const existing=store.daily.find(x=>x.date===date);
  const showToast=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2600)};
  const begin=()=>{const found=store.daily.find(x=>x.date===date);setAnswers(found?.answers||{});setStep(0);setPage('record')};
  const save=()=>{const next:Daily={date,answers,updatedAt:new Date().toISOString()};setStore(s=>({...s,daily:[...s.daily.filter(x=>x.date!==date),next].sort((a,b)=>b.date.localeCompare(a.date))}));showToast('Registro salvo neste dispositivo');};
