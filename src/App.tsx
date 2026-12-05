@@ -119,7 +119,7 @@ export function App(){
  const [editingMedicationLogId,setEditingMedicationLogId]=useState<string|null>(null);
  const [toast,setToast]=useState('');
  const [theme,setTheme]=useState<'light'|'dark'>(()=>{try{return localStorage.getItem('observatorio.theme')==='dark'?'dark':'light'}catch{return 'light'}});
- const [optionalBlocks,setOptionalBlocks]=useState<string[]>(()=>{try{const saved=JSON.parse(localStorage.getItem('observatorio.optionalBlocks.v2')||'null');return Array.isArray(saved)?saved.filter((id:string)=>['impulse','recovery'].includes(id)):[]}catch{return ['impulse','recovery']}});
+ const [optionalBlocks,setOptionalBlocks]=useState<string[]>(()=>{try{const saved=JSON.parse(localStorage.getItem('observatorio.optionalBlocks.v2')||'null');return Array.isArray(saved)?saved.filter((id:string)=>['impulse','recovery'].includes(id)):[]}catch{return []}});
  const importRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('observatorio.theme',theme)}catch{/* A preferência pode não ser persistida neste navegador. */}},[theme]);
  useEffect(()=>{try{localStorage.setItem('observatorio.optionalBlocks.v2',JSON.stringify(optionalBlocks))}catch{/* A preferência permanece nesta sessão. */}},[optionalBlocks]);
