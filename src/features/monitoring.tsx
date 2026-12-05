@@ -1,0 +1,201 @@
+import { useState } from 'react';
+import { isoDate } from '../lib/date';
+import { addBehaviorEvent, addEntry, addMedicationLog, saveMedication, useAppState } from '../lib/store';
+import { Button, Card, Eyebrow, Scale, Title } from '../components/ui';
+import { EMPTY_DAILY_SIGNALS, type DailySignals, type MoodState } from '../lib/monitoring';
+
+const TEN = Array.from({ length: 11 }, (_, i) => String(i));
+const MOODS: { value: MoodState; label: string }[] = [
+  { value: 'deprimido', label: 'Deprimido / para baixo' },
+  { value: 'estavel', label: 'Estável / habitual' },
+  { value: 'elevado', label: 'Elevado / eufórico' },
+  { value: 'irritado', label: 'Irritado / impaciente' },
+  { value: 'ansioso', label: 'Ansioso / angustiado' },
+  { value: 'oscilante', label: 'Oscilante / variável' },
+];
+
+function YesNo({ label, value, onChange }: { label: string; value: boolean | null; onChange: (value: boolean | null) => void }) {
+  return <fieldset className="space-y-2">
+    <legend className="text-sm text-ink-700">{label}</legend>
+    <div className="flex flex-wrap gap-2">
+      {([{ value: true, label: 'Sim' }, { value: false, label: 'Não' }, { value: null, label: 'Não sei / não observei' }] as const).map(option =>
+        <button key={String(option.value)} type="button" aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={`min-h-10 rounded-xl border px-3 text-xs ${value === option.value ? 'border-sage-500 bg-sage-100 text-sage-700' : 'border-sand-200 text-ink-500'}`}>
+          {option.label}
+        </button>)}
+    </div>
+  </fieldset>;
+}
+
+export function MonitoringPage() {
+  const { medications } = useAppState();
+  const [tab, setTab] = useState<'diario' | 'evento' | 'medicacao'>('diario');
+  const [date, setDate] = useState(isoDate());
+  const [signals, setSignals] = useState<DailySignals>({ ...EMPTY_DAILY_SIGNALS });
+  const [saved, setSaved] = useState(false);
+  const [eventKind, setEventKind] = useState<'impulso' | 'compulsao' | 'risco_recuperacao' | 'outro'>('impulso');
+  const [category, setCategory] = useState('');
+  const [urge, setUrge] = useState<number | null>(null);
+  const [occurred, setOccurred] = useState<boolean | null>(null);
+  const [control, setControl] = useState<number | null>(null);
+  const [before, setBefore] = useState('');
+  const [during, setDuring] = useState('');
+  const [after, setAfter] = useState('');
+  const [medName, setMedName] = useState('');
+  const [medDose, setMedDose] = useState('');
+  const [medSchedule, setMedSchedule] = useState('');
+  const [medStart, setMedStart] = useState(isoDate());
+  const [logMed, setLogMed] = useState('');
+  const [logStatus, setLogStatus] = useState<'taken' | 'missed' | 'changed' | 'unknown'>('taken');
+  const [logDose, setLogDose] = useState('');
+  const [message, setMessage] = useState('');
+
+  const patch = (values: Partial<DailySignals>) => setSignals(current => ({ ...current, ...values }));
+  const saveDaily = () => {
+    addEntry({ date, mood: null, energy: null, anxiety: null, sleepHours: null, sleepQuality: null, urge: null, note: '', tags: [], signals });
+    setSaved(true);
+    setMessage('Sinais do dia salvos neste aparelho.');
+  };
+  const saveEvent = () => {
+    addBehaviorEvent({ date, time: '', kind: eventKind, category, urgeIntensity: urge, behaviorOccurred: occurred, controlDifficulty: control, before, during, after, note: '' });
+    setMessage('Evento registrado.');
+    setCategory(''); setUrge(null); setOccurred(null); setControl(null); setBefore(''); setDuring(''); setAfter('');
+  };
+  const saveMed = () => {
+    if (!medName.trim()) return;
+    const med = saveMedication({ name: medName, dose: medDose, schedule: medSchedule, startDate: medStart, endDate: null, prescriber: '', notes: '' });
+    setLogMed(med.id);
+    setMedName(''); setMedDose(''); setMedSchedule('');
+    setMessage('Medicamento adicionado ao histórico. Registre tomadas e alterações abaixo.');
+  };
+  const saveLog = () => {
+    if (!logMed) return;
+    addMedicationLog({ medicationId: logMed, date, time: '', status: logStatus, actualDose: logDose, note: '' });
+    setMessage('Registro de medicação salvo.');
+    setLogDose('');
+  };
+
+  return <div className="space-y-5">
+    <header className="pt-2">
+      <Eyebrow>Acompanhamento longitudinal</Eyebrow>
+      <h1 className="mt-1 font-serif text-3xl text-ink-900">Observar mudanças</h1>
+      <p className="mt-1 text-sm text-ink-500">Registre sinais e acontecimentos. O aplicativo descreve tendências; não faz diagnósticos nem determina estados clínicos.</p>
+    </header>
+    <div className="grid grid-cols-3 gap-2">
+      {([{id:'diario',label:'Sinais do dia'},{id:'evento',label:'Evento'},{id:'medicacao',label:'Medicação'}] as const).map(item =>
+        <button key={item.id} type="button" onClick={() => {setTab(item.id);setMessage('');}}
+          className={`min-h-11 rounded-xl border px-2 text-xs ${tab===item.id?'border-sage-500 bg-sage-100 text-sage-700':'border-sand-200 text-ink-500'}`}>
+          {item.label}
+        </button>)}
+    </div>
+    <label className="block space-y-1 text-sm text-ink-600">Data do registro
+      <input type="date" value={date} onChange={e=>setDate(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 bg-white/70 px-3"/>
+    </label>
+
+    {tab === 'diario' && <>
+      <Card>
+        <Title>Humor</Title>
+        <p className="mt-1 text-xs text-ink-400">Como foi o humor predominante, não apenas um momento isolado?</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {MOODS.map(item=><button key={item.value} type="button" aria-pressed={signals.moodState===item.value} onClick={()=>patch({moodState:item.value})}
+            className={`min-h-11 rounded-xl border px-3 text-left text-xs ${signals.moodState===item.value?'border-sage-500 bg-sage-100 text-sage-700':'border-sand-200 text-ink-600'}`}>{item.label}</button>)}
+        </div>
+        <div className="mt-5"><Scale legend="Intensidade do humor" labels={['1','2','3','4','5']} offset={1} value={signals.moodIntensity} onChange={v=>patch({moodIntensity:v})}/></div>
+      </Card>
+      <Card>
+        <Title>Sono</Title>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <label className="space-y-1 text-xs text-ink-500">Foi dormir<input type="time" value={signals.sleepStart} onChange={e=>patch({sleepStart:e.target.value})} className="min-h-11 w-full rounded-xl border border-sand-200 px-2"/></label>
+          <label className="space-y-1 text-xs text-ink-500">Acordou<input type="time" value={signals.wakeTime} onChange={e=>patch({wakeTime:e.target.value})} className="min-h-11 w-full rounded-xl border border-sand-200 px-2"/></label>
+        </div>
+        <div className="mt-4 space-y-4">
+          <YesNo label="Acordou descansado?" value={signals.wokeRested} onChange={v=>patch({wokeRested:v})}/>
+          <YesNo label="Sentiu que precisava dormir menos que o habitual?" value={signals.reducedSleepNeed} onChange={v=>patch({reducedSleepNeed:v})}/>
+          <YesNo label="Teve dificuldade para dormir?" value={signals.difficultySleeping} onChange={v=>patch({difficultySleeping:v})}/>
+        </div>
+      </Card>
+      <Card>
+        <Title>Energia, pensamento e atividade</Title>
+        <div className="mt-4 space-y-4">
+          <YesNo label="Pensamentos mais rápidos que o habitual?" value={signals.thoughtsAccelerated} onChange={v=>patch({thoughtsAccelerated:v})}/>
+          <YesNo label="Muitas ideias ou planos simultâneos?" value={signals.manyIdeas} onChange={v=>patch({manyIdeas:v})}/>
+          <YesNo label="Falou mais ou mais rapidamente?" value={signals.speechIncreased} onChange={v=>patch({speechIncreased:v})}/>
+          <YesNo label="Ficou mais sociável que o habitual?" value={signals.sociabilityIncreased} onChange={v=>patch({sociabilityIncreased:v})}/>
+          <YesNo label="Maior distração por excesso de estímulos?" value={signals.distractibilityIncreased} onChange={v=>patch({distractibilityIncreased:v})}/>
+          <YesNo label="Aumentou atividades, projetos ou compromissos?" value={signals.activityIncreased} onChange={v=>patch({activityIncreased:v})}/>
+        </div>
+      </Card>
+      <Card>
+        <Title>Impulsividade e compulsividade</Title>
+        <p className="mt-1 text-xs text-ink-400">0 = nenhuma · 10 = muito intensa. Registre a experiência, não um julgamento.</p>
+        <div className="mt-4 space-y-5">
+          <Scale legend="Impulsividade" labels={TEN} value={signals.impulsivity} onChange={v=>patch({impulsivity:v})}/>
+          <Scale legend="Compulsividade" labels={TEN} value={signals.compulsivity} onChange={v=>patch({compulsivity:v})}/>
+          <Scale legend="Busca por recompensa, novidade ou validação" labels={TEN} value={signals.rewardSeeking} onChange={v=>patch({rewardSeeking:v})}/>
+          <Scale legend="Desinibição / menor preocupação com consequências" labels={TEN} value={signals.disinhibition} onChange={v=>patch({disinhibition:v})}/>
+          <Scale legend="Capacidade de adiar ou interromper impulsos" labels={TEN} value={signals.controlAbility} onChange={v=>patch({controlAbility:v})}/>
+        </div>
+      </Card>
+      <Card>
+        <Title>Recuperação e proteção</Title>
+        <div className="mt-4 space-y-4">
+          <Scale legend="Vontade de usar substâncias" labels={TEN} value={signals.substanceUrge} onChange={v=>patch({substanceUrge:v})}/>
+          <YesNo label="Ficou exposto a pessoas, lugares ou situações associados ao uso?" value={signals.recoveryExposure} onChange={v=>patch({recoveryExposure:v})}/>
+          <YesNo label="Conseguiu procurar apoio ou usar suas ferramentas de recuperação?" value={signals.soughtSupport} onChange={v=>patch({soughtSupport:v})}/>
+        </div>
+      </Card>
+      <Button block onClick={saveDaily}>Salvar sinais do dia</Button>
+      {saved && <p role="status" className="text-sm text-sage-700">{message}</p>}
+    </>}
+
+    {tab === 'evento' && <Card>
+      <Title>Antes · durante · depois</Title>
+      <p className="mt-1 text-xs text-ink-400">Registre uma vontade, resposta parcial ou comportamento realizado. Sentir impulso não significa agir.</p>
+      <div className="mt-4 space-y-4">
+        <label className="block space-y-1 text-sm">Tipo
+          <select value={eventKind} onChange={e=>setEventKind(e.target.value as typeof eventKind)} className="min-h-11 w-full rounded-xl border border-sand-200 bg-white px-3">
+            <option value="impulso">Impulso / vontade</option><option value="compulsao">Compulsão</option><option value="risco_recuperacao">Risco para recuperação</option><option value="outro">Outro</option>
+          </select>
+        </label>
+        <label className="block space-y-1 text-sm">Categoria / comportamento
+          <input value={category} onChange={e=>setCategory(e.target.value)} placeholder="Ex.: aplicativos, compras, substâncias…" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
+        </label>
+        <Scale legend="Intensidade da vontade" labels={TEN} value={urge} onChange={setUrge}/>
+        <YesNo label="O comportamento chegou a acontecer?" value={occurred} onChange={setOccurred}/>
+        <Scale legend="Dificuldade de controlar ou interromper" labels={TEN} value={control} onChange={setControl}/>
+        <label className="block space-y-1 text-sm">Antes — humor, energia, pensamentos e contexto<textarea value={before} onChange={e=>setBefore(e.target.value)} rows={3} className="w-full rounded-xl border border-sand-200 p-3"/></label>
+        <label className="block space-y-1 text-sm">Durante — vontade, ação e controle<textarea value={during} onChange={e=>setDuring(e.target.value)} rows={3} className="w-full rounded-xl border border-sand-200 p-3"/></label>
+        <label className="block space-y-1 text-sm">Depois — alívio, consequência, arrependimento ou continuidade<textarea value={after} onChange={e=>setAfter(e.target.value)} rows={3} className="w-full rounded-xl border border-sand-200 p-3"/></label>
+        <Button block onClick={saveEvent} disabled={!category.trim() && !before.trim() && !during.trim() && !after.trim()}>Salvar evento</Button>
+        {message && <p role="status" className="text-sm text-sage-700">{message}</p>}
+      </div>
+    </Card>}
+
+    {tab === 'medicacao' && <>
+      <Card>
+        <Title>Histórico de medicamentos</Title>
+        <p className="mt-1 text-xs text-ink-400">Registre o que foi prescrito. Alterações devem refletir a orientação do profissional, não testes feitos pelo aplicativo.</p>
+        <div className="mt-4 space-y-3">
+          <input value={medName} onChange={e=>setMedName(e.target.value)} placeholder="Nome do medicamento" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
+          <input value={medDose} onChange={e=>setMedDose(e.target.value)} placeholder="Dose prescrita (ex.: 300 mg)" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
+          <input value={medSchedule} onChange={e=>setMedSchedule(e.target.value)} placeholder="Horário / frequência" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
+          <label className="block space-y-1 text-xs text-ink-500">Início do uso<input type="date" value={medStart} onChange={e=>setMedStart(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/></label>
+          <Button block onClick={saveMed} disabled={!medName.trim()}>Adicionar ao histórico</Button>
+        </div>
+      </Card>
+      <Card>
+        <Title>Registrar tomada ou alteração</Title>
+        {medications.length === 0 ? <p className="mt-2 text-sm text-ink-400">Adicione primeiro um medicamento ao histórico.</p> : <div className="mt-3 space-y-3">
+          <select value={logMed} onChange={e=>setLogMed(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 bg-white px-3"><option value="">Selecione o medicamento</option>{medications.map(m=><option key={m.id} value={m.id}>{m.name} · {m.dose}</option>)}</select>
+          <select value={logStatus} onChange={e=>setLogStatus(e.target.value as typeof logStatus)} className="min-h-11 w-full rounded-xl border border-sand-200 bg-white px-3"><option value="taken">Tomado conforme prescrição</option><option value="missed">Dose esquecida / não tomada</option><option value="changed">Alteração orientada pelo profissional</option><option value="unknown">Não sei / não registrei</option></select>
+          <input value={logDose} onChange={e=>setLogDose(e.target.value)} placeholder="Dose efetivamente tomada (opcional)" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
+          <Button block onClick={saveLog} disabled={!logMed}>Salvar registro</Button>
+        </div>}
+        {message && <p role="status" className="mt-3 text-sm text-sage-700">{message}</p>}
+      </Card>
+      {medications.length > 0 && <Card><Title>Medicamentos cadastrados</Title><ul className="mt-3 space-y-2">{medications.map(m=><li key={m.id} className="border-b border-sand-100 pb-2 text-sm"><strong>{m.name}</strong><p className="text-xs text-ink-400">{m.dose} · {m.schedule || 'horário não informado'} · desde {m.startDate}</p></li>)}</ul></Card>}
+    </>}
+    <p className="pb-4 text-center text-xs text-ink-400">Dados ficam neste aparelho. Os registros não classificam mania, hipomania, depressão ou recaída.</p>
+  </div>;
+}
