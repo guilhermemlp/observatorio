@@ -216,7 +216,7 @@ export function sanitizeMedicationLogs(raw: unknown): MedicationLog[] {
     return [{
       id: source.id,
       medicationId: source.medicationId,
-      date: source.date,
+      date: String(source.date),
       time: timeText(source.time),
       status: statuses.includes(source.status as MedicationLog['status']) ? source.status as MedicationLog['status'] : 'unknown',
       actualDose: shortText(source.actualDose, 80),
