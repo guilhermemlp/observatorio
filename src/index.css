@@ -11,3 +11,9 @@
 .detail-field select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;color:#566177;padding:9px 11px;font:12px 'DM Sans'}
 .detail-field select:focus{border-color:#aebaf2;outline:2px solid #eef0ff}
 @media(max-width:620px){.detail-fields{grid-template-columns:1fr}}
+
+.event-card{grid-template-columns:1fr 1fr}
+.event-card .field-label:has(textarea){grid-column:1/-1}
+.event-card .field-label input,.event-card .field-label select{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;color:#515b72;font:12px 'DM Sans';letter-spacing:0}
+.event-card .journal-bottom{grid-column:1/-1}
+@media(max-width:620px){.event-card{grid-template-columns:1fr}.event-card .field-label:has(textarea),.event-card .journal-bottom{grid-column:auto}}
