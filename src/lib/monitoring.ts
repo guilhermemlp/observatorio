@@ -161,7 +161,7 @@ export function sanitizeBehaviorEvents(raw: unknown): BehaviorEvent[] {
       ? source.createdAt : new Date().toISOString();
     return [{
       id: source.id,
-      date: source.date,
+      date: String(source.date),
       time: timeText(source.time),
       kind: kinds.includes(source.kind as EventKind) ? (source.kind as EventKind) : 'outro',
       category: shortText(source.category, 80),
@@ -191,7 +191,7 @@ export function sanitizeMedicationRecords(raw: unknown): MedicationRecord[] {
       name: shortText(source.name, 120),
       dose: shortText(source.dose, 80),
       schedule: shortText(source.schedule, 120),
-      startDate: source.startDate,
+      startDate: String(source.startDate),
       endDate,
       prescriber: shortText(source.prescriber, 120),
       notes: shortText(source.notes, 2000),
