@@ -98,3 +98,43 @@ html[data-theme="dark"] .bottom-nav button.active{color:#bdc7ff}
 html[data-theme="dark"] .storage-warning{background:#3b3025;border-color:#8e693f;color:#f0d2a7}
 html[data-theme="dark"] .toast{background:#394666}
 @media(max-width:620px){.topbar-actions{gap:8px}.theme-toggle{padding:6px 9px}.theme-toggle>span:last-child{display:none}.baseline-panel{padding:18px}.baseline-heading{align-items:flex-start;flex-direction:column}.baseline-distributions{grid-template-columns:1fr}}
+
+
+/* Check-in modular: leitura rápida, escolhas independentes e aprofundamento opcional */
+.checkin-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 17px;margin:20px 0 28px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.checkin-summary>div{display:flex;align-items:baseline;gap:8px}
+.checkin-summary b{font:700 17px Manrope;color:var(--ink)}
+.checkin-summary span{font-size:11px;color:var(--muted)}
+.checkin-section{margin:24px 0 34px}
+.checkin-section>h2{font:700 22px Manrope;color:var(--ink);margin:7px 0}
+.checkin-section>p{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 15px}
+.checkin-card{padding:19px 20px;margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.checkin-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
+.checkin-card-head>div{display:flex;gap:12px;align-items:flex-start}
+.checkin-index,.optional-number{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#edf0fc;color:#6878bd;font-size:11px;font-weight:700}
+.checkin-card h3{font:700 16px Manrope;color:var(--ink);margin:0 0 5px}
+.checkin-card-head p{font-size:11px;line-height:1.5;color:var(--muted);margin:0}
+.answer-state{flex-shrink:0;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
+.answer-state.done{background:#edf6f0;color:#527b65;border-color:#c8dfd0}
+.checkin-card .answer-list,.optional-content .answer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.checkin-details{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}
+.checkin-details summary{cursor:pointer;list-style:none;font-size:11px;color:var(--blue);font-weight:650}
+.checkin-details summary::-webkit-details-marker,.optional-dimension>summary::-webkit-details-marker{display:none}
+.checkin-details summary span{color:var(--muted);font-weight:400}
+.checkin-details[open] summary{margin-bottom:12px}
+.additional-section{padding-top:7px}
+.optional-dimension{margin:9px 0;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
+.optional-dimension>summary{display:flex;align-items:center;gap:12px;padding:15px;cursor:pointer;list-style:none}
+.optional-title{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.optional-title b{font:650 13px Manrope;color:var(--ink)}
+.optional-title small{font-size:10px;line-height:1.4;color:var(--muted)}
+.optional-content{padding:0 15px 16px}
+.optional-content .checkin-details{margin-top:14px}
+.checkin-footer{position:sticky;bottom:10px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px;padding:13px 15px;border:1px solid var(--line);border-radius:15px;background:var(--paper);box-shadow:0 8px 28px #1b25401a}
+.checkin-footer>span{font-size:11px;color:var(--muted)}
+.checkin-footer .form-actions{margin:0}
+.checkin-footer .button-primary:disabled{opacity:.45;cursor:not-allowed}
+html[data-theme="dark"] .checkin-summary,html[data-theme="dark"] .checkin-card,html[data-theme="dark"] .optional-dimension,html[data-theme="dark"] .checkin-footer{background:#222a3b;border-color:#384258}
+html[data-theme="dark"] .checkin-index,html[data-theme="dark"] .optional-number{background:#354064;color:#bdc7ff}
+html[data-theme="dark"] .answer-state.done{background:#263c36;color:#b1d8c0;border-color:#426653}
+@media(max-width:620px){.checkin-summary{align-items:flex-start;flex-direction:column;gap:5px}.checkin-card{padding:16px}.checkin-card .answer-list,.optional-content .answer-list{grid-template-columns:1fr}.checkin-footer{align-items:stretch;flex-direction:column}.checkin-footer .form-actions{display:flex}.checkin-footer .form-actions button{flex:1}.optional-dimension>summary{gap:9px;padding:13px}.checkin-card-head{gap:7px}}
