@@ -1,5 +1,5 @@
 import { isoDate } from './date';
-import { EMPTY_DAILY_SIGNALS, type DailySignals, type BehaviorEvent, type MedicationRecord, type MedicationLog } from './monitoring';
+import { EMPTY_DAILY_SIGNALS, type DailySignals, type BehaviorEvent, type MedicationRecord, type MedicationLog, type MonitoringReference } from './monitoring';
 
 /** Uma entrada de check-in. Ausente é `null`, nunca zero. */
 export type Entry = {
@@ -75,6 +75,7 @@ export type AppState = {
   events: BehaviorEvent[];
   medications: MedicationRecord[];
   medicationLogs: MedicationLog[];
+  monitoringReference: MonitoringReference | null;
 };
 
 export type NewEntry = {
