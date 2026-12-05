@@ -1,4 +1,5 @@
 import { isoDate } from './date';
+import { EMPTY_DAILY_SIGNALS, type DailySignals, type BehaviorEvent, type MedicationRecord, type MedicationLog } from './monitoring';
 
 /** Uma entrada de check-in. Ausente é `null`, nunca zero. */
 export type Entry = {
@@ -20,6 +21,8 @@ export type Entry = {
   urge: number | null;
   note: string;
   tags: string[];
+  /** Sinais adicionais opcionais para acompanhamento longitudinal. */
+  signals: DailySignals;
 };
 
 export type Milestone = {
@@ -69,6 +72,9 @@ export type AppState = {
    * Ler não é meditar: é a leitura do dia, como no site da NA.
    */
   readings: string[];
+  events: BehaviorEvent[];
+  medications: MedicationRecord[];
+  medicationLogs: MedicationLog[];
 };
 
 export type NewEntry = {
@@ -81,6 +87,7 @@ export type NewEntry = {
   urge: number | null;
   note: string;
   tags: string[];
+  signals?: DailySignals;
 };
 
 export function createEntry(input: NewEntry): Entry {
@@ -96,5 +103,6 @@ export function createEntry(input: NewEntry): Entry {
     urge: input.urge,
     note: input.note.trim(),
     tags: input.tags,
+    signals: input.signals ?? { ...EMPTY_DAILY_SIGNALS },
   };
 }
