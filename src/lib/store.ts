@@ -10,11 +10,13 @@ import {
 import { sanitizeEntries, sanitizeEntry, sanitizeJourney, sanitizeState } from './sanitize';
 import type { AppState, Entry, Journey, JourneyKind, NewEntry } from './types';
 import { createEntry } from './types';
+import type { BehaviorEvent, MedicationRecord, MedicationLog } from './monitoring';
+import { sanitizeBehaviorEvents, sanitizeMedicationRecords, sanitizeMedicationLogs } from './monitoring';
 
 const STORAGE_KEY = 'amparo.state.v1';
 
 function emptyState(): AppState {
-  return { version: 1, entries: [], journey: createJourney(), readings: [] };
+  return { version: 1, entries: [], journey: createJourney(), readings: [], events: [], medications: [], medicationLogs: [] };
 }
 
 function readState(): AppState {
@@ -74,6 +76,32 @@ export function deleteEntry(id: string): void {
   persist({ ...state, entries: state.entries.filter((entry) => entry.id !== id) });
 }
 
+
+export function addBehaviorEvent(event: Omit<BehaviorEvent, 'id' | 'createdAt'>): BehaviorEvent {
+  const created = { ...event, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+  persist({ ...state, events: sanitizeBehaviorEvents([created, ...state.events]) });
+  return created;
+}
+export function deleteBehaviorEvent(id: string): void {
+  persist({ ...state, events: state.events.filter(item => item.id !== id) });
+}
+export function saveMedication(record: Omit<MedicationRecord, 'id' | 'createdAt'>): MedicationRecord {
+  const created = { ...record, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+  persist({ ...state, medications: sanitizeMedicationRecords([created, ...state.medications]) });
+  return created;
+}
+export function updateMedication(id: string, patch: Partial<Omit<MedicationRecord, 'id' | 'createdAt'>>): void {
+  persist({ ...state, medications: sanitizeMedicationRecords(state.medications.map(item => item.id === id ? { ...item, ...patch } : item)) });
+}
+export function deleteMedication(id: string): void {
+  persist({ ...state, medications: state.medications.filter(item => item.id !== id), medicationLogs: state.medicationLogs.filter(log => log.medicationId !== id) });
+}
+export function addMedicationLog(log: Omit<MedicationLog, 'id' | 'createdAt'>): MedicationLog {
+  const created = { ...log, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+  persist({ ...state, medicationLogs: sanitizeMedicationLogs([created, ...state.medicationLogs]) });
+  return created;
+}
+
 export function startJourneyNow(
   options: { label?: string; kind?: JourneyKind | null; startedAt?: string } = {},
 ): void {
@@ -122,6 +150,9 @@ export function exportPayload(): string {
       entries: state.entries,
       journey: state.journey,
       readings: state.readings,
+      events: state.events,
+      medications: state.medications,
+      medicationLogs: state.medicationLogs,
     },
     null,
     2,
@@ -132,6 +163,9 @@ export type ImportSummary = {
   entries: Entry[];
   journey: Journey;
   readings: string[];
+  events: BehaviorEvent[];
+  medications: MedicationRecord[];
+  medicationLogs: MedicationLog[];
 };
 
 /** Lê um backup exportado pelo próprio app, sem confiar no conteúdo. */
@@ -161,7 +195,7 @@ export function parseBackup(raw: string): ImportSummary {
   const journey = sanitizeJourney(source.journey);
   // Aceita também backups antigos, que guardavam as leituras em `meditations`.
   const readings = sanitizeState({ readings: source.readings ?? source.meditations }).readings;
-  return { entries, journey, readings };
+  return { entries, journey, readings, events: sanitizeBehaviorEvents(source.events), medications: sanitizeMedicationRecords(source.medications), medicationLogs: sanitizeMedicationLogs(source.medicationLogs) };
 }
 
 /** Mescla um backup: nunca duplica registro e preserva a jornada atual. */
@@ -181,6 +215,12 @@ export function mergeBackup(backup: ImportSummary): { added: number; total: numb
     b.localeCompare(a),
   );
 
-  persist({ version: 1, entries, journey, readings });
+  const eventsById = new Map(state.events.map(item => [item.id, item]));
+  for (const item of backup.events) if (!eventsById.has(item.id)) eventsById.set(item.id, item);
+  const medsById = new Map(state.medications.map(item => [item.id, item]));
+  for (const item of backup.medications) if (!medsById.has(item.id)) medsById.set(item.id, item);
+  const logsById = new Map(state.medicationLogs.map(item => [item.id, item]));
+  for (const item of backup.medicationLogs) if (!logsById.has(item.id)) logsById.set(item.id, item);
+  persist({ version: 1, entries, journey, readings, events: [...eventsById.values()], medications: [...medsById.values()], medicationLogs: [...logsById.values()] });
   return { added, total: entries.length };
 }
