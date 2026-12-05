@@ -191,3 +191,90 @@ html[data-theme="dark"] .checkin-card .answer,html[data-theme="dark"] .optional-
 .checkin-page .optional-dimension .optional-title{
   overflow-wrap:anywhere;
 }
+
+
+/* Preferências dos blocos opcionais: checkbox, número e texto em colunas próprias. */
+.settings-group-content .settings-help{
+  margin:14px 4px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+.block-preference-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin:18px 0;
+  min-width:0;
+}
+.block-preference-list .block-preference{
+  display:grid;
+  grid-template-columns:20px 30px minmax(0,1fr);
+  align-items:start;
+  column-gap:11px;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--paper);
+  color:var(--ink);
+  cursor:pointer;
+}
+.block-preference-list .block-preference input{
+  display:block;
+  width:18px;
+  height:18px;
+  min-width:18px;
+  margin:2px 0 0;
+  accent-color:var(--blue);
+}
+.block-preference-list .block-preference-number{
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  border-radius:9px;
+  background:color-mix(in srgb,var(--blue) 15%,var(--paper));
+  color:var(--blue);
+  font-size:11px;
+  font-weight:700;
+  line-height:1;
+}
+.block-preference-list .block-preference>span:last-child{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+  padding-top:1px;
+}
+.block-preference-list .block-preference b{
+  display:block;
+  color:var(--ink);
+  font:650 13px/1.4 Manrope,sans-serif;
+  overflow-wrap:anywhere;
+}
+.block-preference-list .block-preference small{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+html[data-theme="dark"] .block-preference-list .block-preference{
+  background:#1d2637;
+  border-color:#3b465d;
+}
+html[data-theme="dark"] .block-preference-list .block-preference-number{
+  background:#354064;
+  color:#bdc7ff;
+}
+@media(max-width:380px){
+  .block-preference-list .block-preference{
+    grid-template-columns:20px 26px minmax(0,1fr);
+    column-gap:8px;
+    padding:12px 10px;
+  }
+}
