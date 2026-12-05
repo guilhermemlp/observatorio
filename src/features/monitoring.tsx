@@ -179,7 +179,8 @@ export function MonitoringPage() {
       {saved && <p role="status" className="text-sm text-sage-700">{message}</p>}
     </>}
 
-    {tab === 'evento' && <Card>
+    {tab === 'evento' && <>
+    <Card>
       <Title>Antes · durante · depois</Title>
       <p className="mt-1 text-xs text-ink-400">Registre uma vontade, resposta parcial ou comportamento realizado. Sentir impulso não significa agir.</p>
       <div className="mt-4 space-y-4">
@@ -200,7 +201,7 @@ export function MonitoringPage() {
         <label className="block space-y-1 text-sm">Antes — humor, energia, pensamentos e contexto<textarea value={before} onChange={e=>setBefore(e.target.value)} rows={3} className="w-full rounded-xl border border-sand-200 p-3"/></label>
         <label className="block space-y-1 text-sm">Durante — vontade, ação e controle<textarea value={during} onChange={e=>setDuring(e.target.value)} rows={3} className="w-full rounded-xl border border-sand-200 p-3"/></label>
         <label className="block space-y-1 text-sm">Depois — alívio, consequência, arrependimento ou continuidade<textarea value={after} onChange={e=>setAfter(e.target.value)} rows={3} className="w-full rounded-xl border border-sand-200 p-3"/></label>
-        <Button block onClick={saveEvent} disabled={!category.trim() && !before.trim() && !during.trim() && !after.trim()}>Salvar evento</Button>
+        <Button className="w-full" onClick={saveEvent} disabled={!category.trim() && !before.trim() && !during.trim() && !after.trim()}>Salvar evento</Button>
         {message && <p role="status" className="text-sm text-sage-700">{message}</p>}
       </div>
     </Card>
@@ -212,7 +213,8 @@ export function MonitoringPage() {
         {event.during && <p className="mt-1 text-xs text-ink-500"><strong>Durante:</strong> {event.during}</p>}
         {event.after && <p className="mt-1 text-xs text-ink-500"><strong>Depois:</strong> {event.after}</p>}
       </li>)}</ul>}
-    </Card>}
+    </Card>
+    </>}
 
     {tab === 'medicacao' && <>
       <Card>
