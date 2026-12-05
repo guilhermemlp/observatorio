@@ -6,7 +6,8 @@ export type Route =
   | '/diario'
   | '/padroes'
   | '/ajustes'
-  | '/semana';
+  | '/semana'
+  | '/monitoramento';
 
 /** Rotas de navegação (a barra inferior). */
 export const ROUTES: { path: Route; label: string; short: string }[] = [
@@ -16,6 +17,7 @@ export const ROUTES: { path: Route; label: string; short: string }[] = [
   { path: '/jornada', label: 'Jornada', short: 'Jornada' },
   { path: '/diario', label: 'Diário', short: 'Diário' },
   { path: '/padroes', label: 'Padrões', short: 'Padrões' },
+  { path: '/monitoramento', label: 'Acompanhar', short: 'Acompanhar' },
   { path: '/ajustes', label: 'Ajustes', short: 'Ajustes' },
 ];
 
