@@ -165,3 +165,29 @@ html[data-theme="dark"] .optional-dimension{box-shadow:none}
 html[data-theme="dark"] .checkin-card .answer,html[data-theme="dark"] .optional-content .answer{background:#1d2637}
 @media(max-width:700px){.checkin-card-grid,.optional-card-grid{grid-template-columns:1fr;gap:10px}.optional-dimension[open]{grid-column:auto}.checkin-card{padding:16px}.checkin-card-head{min-height:0}.checkin-card .answer-list,.optional-content .answer-list{grid-template-columns:repeat(2,minmax(0,1fr))}.optional-dimension>summary{min-height:78px}}
 @media(max-width:360px){.checkin-card .answer-list,.optional-content .answer-list{grid-template-columns:1fr}}
+
+
+/* Os blocos opcionais permanecem em uma coluna para evitar reordenação
+   quando um card é aberto ou quando a largura da tela muda. */
+.checkin-page .optional-card-grid{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:10px;
+  width:100%;
+}
+.checkin-page .optional-card-grid>.optional-dimension{
+  display:block;
+  width:100%;
+  min-width:0;
+  margin:0;
+}
+.checkin-page .optional-card-grid>.optional-dimension[open]{
+  grid-column:auto;
+}
+.checkin-page .optional-dimension>summary{
+  min-width:0;
+}
+.checkin-page .optional-dimension .optional-title{
+  overflow-wrap:anywhere;
+}
