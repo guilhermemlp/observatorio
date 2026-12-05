@@ -252,8 +252,8 @@ export function compareNumericTrend(
   const previous = avg(previousValues);
   const direction = recent === null || previous === null
     ? 'insufficient'
-    : recent - previous >= 0.8 ? 'increase'
-    : recent - previous <= -0.8 ? 'decrease'
+    : recent > previous ? 'increase'
+    : recent < previous ? 'decrease'
     : 'stable';
   return { key, label, direction, recent, previous, nRecent: recentValues.length, nPrevious: previousValues.length };
 }
