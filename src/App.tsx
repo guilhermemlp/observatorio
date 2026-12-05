@@ -42,10 +42,31 @@ function readStore(): Store {
  if (!raw) return emptyStore;
  return validateStore(JSON.parse(raw));
 }
+const DB_NAME = 'observatorio-local';
+const DB_VERSION = 1;
+function openDatabase(): Promise<IDBDatabase> {
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(DB_NAME,DB_VERSION);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('state'))db.createObjectStore('state');};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('Falha ao abrir banco local'));
+ });
+}
+async function loadDatabase(): Promise<Store|null> {
+ const db=await openDatabase();
+ try { return await new Promise((resolve,reject)=>{const tx=db.transaction('state','readonly');const req=tx.objectStore('state').get('current');req.onsuccess=()=>{try{resolve(req.result===undefined?null:validateStore(req.result));}catch(e){reject(e);}};req.onerror=()=>reject(req.error);}); }
+ finally { db.close(); }
+}
+async function saveDatabase(value: Store): Promise<void> {
+ const db=await openDatabase();
+ try { await new Promise<void>((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(value,'current');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Falha ao salvar'));tx.onabort=()=>reject(tx.error||new Error('Gravação cancelada'));}); }
+ finally { db.close(); }
+}
 function Icon({name}:{name:string}) { const map:Record<string,string>={today:'◷',record:'＋',history:'⌁',journal:'▤',more:'•••',lock:'◇',check:'✓',back:'←'}; return <span aria-hidden="true" className="glyph">{map[name]||'·'}</span>; }
 type Page='today'|'record'|'history'|'journal'|'more';
 export function App(){
  const [storageWarning,setStorageWarning]=useState('');
+ const [ready,setReady]=useState(false);
  const [store,setStore]=useState<Store>(()=>{try{return readStore()}catch{return emptyStore}});
  const [page,setPage]=useState<Page>('today');
  const [date,setDate]=useState(today());
@@ -55,13 +76,14 @@ export function App(){
  const [journalDate,setJournalDate]=useState(today());
  const [toast,setToast]=useState('');
  const importRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(store));setStorageWarning('')}catch{setStorageWarning('O navegador não conseguiu salvar os dados. Exporte um backup assim que possível e evite fechar esta página.')}},[store]);
+ useEffect(()=>{let active=true;(async()=>{try{const saved=await loadDatabase();if(!active)return;if(saved){setStore(saved);}else{const legacy=readStore();await saveDatabase(legacy);if(!active)return;setStore(legacy);}setStorageWarning('');}catch{if(active)setStorageWarning('Não foi possível acessar o banco local. Seus dados antigos podem continuar no armazenamento anterior; exporte um backup antes de limpar os dados do navegador.');}finally{if(active)setReady(true);}})();return()=>{active=false;}},[]);
+ useEffect(()=>{if(!ready)return;let active=true;(async()=>{try{await saveDatabase(store);if(active)setStorageWarning('');}catch{if(active)setStorageWarning('Falha ao salvar no banco local. Exporte um backup assim que possível e não limpe os dados do navegador.');}})();try{localStorage.setItem(KEY,JSON.stringify(store));}catch{/* IndexedDB remains the primary store. */}return()=>{active=false;}},[store,ready]);
  const latest=useMemo(()=>[...store.daily].sort((a,b)=>b.date.localeCompare(a.date))[0],[store.daily]);
  const showToast=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2600)};
  const begin=()=>{const found=store.daily.find(x=>x.date===date);setAnswers(found?.answers||{});setStep(0);setPage('record')};
  const save=()=>{const next:Daily={date,answers,updatedAt:new Date().toISOString()};setStore(s=>({...s,daily:[...s.daily.filter(x=>x.date!==date),next].sort((a,b)=>b.date.localeCompare(a.date))}));showToast('Registro salvo neste dispositivo');};
  const exportBackup=()=>{const blob=new Blob([JSON.stringify({format:'observatorio-backup',version:1,exportedAt:new Date().toISOString(),...store},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='observatorio-backup.json';a.click();URL.revokeObjectURL(url);};
- const importBackup=async(file?:File)=>{if(!file)return;try{const data=JSON.parse(await file.text());if(!isRecord(data)||data.format!=='observatorio-backup'||data.version!==1)throw new Error('Formato não reconhecido');const restored=validateStore(data);if(!window.confirm('A restauração substituirá os dados atuais deste navegador. Antes de continuar, recomendamos exportar o histórico atual. Deseja continuar?'))return;setStore(restored);showToast('Backup validado e restaurado');}catch(error){showToast(error instanceof Error?error.message:'Não foi possível ler este backup');}finally{if(importRef.current)importRef.current.value='';}};
+ const importBackup=async(file?:File)=>{if(!file)return;try{const data=JSON.parse(await file.text());if(!isRecord(data)||data.format!=='observatorio-backup'||data.version!==1)throw new Error('Formato não reconhecido');const restored=validateStore(data);if(!window.confirm('A restauração substituirá os dados atuais deste navegador. Antes de continuar, recomendamos exportar o histórico atual. Deseja continuar?'))return;await saveDatabase(restored);setStore(restored);showToast('Backup validado e restaurado');}catch(error){showToast(error instanceof Error?error.message:'Não foi possível ler este backup');}finally{if(importRef.current)importRef.current.value='';}};
  const saveEntry=()=>{if(!journalText.trim())return;setStore(s=>({...s,entries:[{id:crypto.randomUUID(),date:journalDate,text:journalText.trim(),createdAt:new Date().toISOString()},...s.entries]}));setJournalText('');showToast('Anotação salva');};
  const answered=Object.keys(answers).length;
  const nav:[Page,string,string][]=[['today','Início','today'],['record','Registrar','record'],['history','Evolução','history'],['journal','Caderno','journal'],['more','Mais','more']];
