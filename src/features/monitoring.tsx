@@ -225,7 +225,7 @@ export function MonitoringPage() {
           <input value={medDose} onChange={e=>setMedDose(e.target.value)} placeholder="Dose prescrita (ex.: 300 mg)" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
           <input value={medSchedule} onChange={e=>setMedSchedule(e.target.value)} placeholder="Horário / frequência" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
           <label className="block space-y-1 text-xs text-ink-500">Início do uso<input type="date" value={medStart} onChange={e=>setMedStart(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/></label>
-          <Button block onClick={saveMed} disabled={!medName.trim()}>Adicionar ao histórico</Button>
+          <Button className="w-full" onClick={saveMed} disabled={!medName.trim()}>Adicionar ao histórico</Button>
         </div>
       </Card>
       <Card>
