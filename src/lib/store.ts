@@ -7,16 +7,16 @@ import {
   togglePledge,
   updateJourneyIdentity,
 } from './journey';
-import { sanitizeEntries, sanitizeEntry, sanitizeJourney, sanitizeState } from './sanitize';
+import { sanitizeEntries, sanitizeEntry, sanitizeJourney, sanitizeState, sanitizeMonitoringReference } from './sanitize';
 import type { AppState, Entry, Journey, JourneyKind, NewEntry } from './types';
 import { createEntry } from './types';
-import type { BehaviorEvent, MedicationRecord, MedicationLog } from './monitoring';
+import type { BehaviorEvent, MedicationRecord, MedicationLog, MonitoringReference } from './monitoring';
 import { sanitizeBehaviorEvents, sanitizeMedicationRecords, sanitizeMedicationLogs } from './monitoring';
 
 const STORAGE_KEY = 'amparo.state.v1';
 
 function emptyState(): AppState {
-  return { version: 1, entries: [], journey: createJourney(), readings: [], events: [], medications: [], medicationLogs: [] };
+  return { version: 1, entries: [], journey: createJourney(), readings: [], events: [], medications: [], medicationLogs: [], monitoringReference: null };
 }
 
 function readState(): AppState {
@@ -76,6 +76,10 @@ export function deleteEntry(id: string): void {
   persist({ ...state, entries: state.entries.filter((entry) => entry.id !== id) });
 }
 
+
+export function setMonitoringReference(reference: MonitoringReference | null): void {
+  persist({ ...state, monitoringReference: sanitizeMonitoringReference(reference) });
+}
 
 export function addBehaviorEvent(event: Omit<BehaviorEvent, 'id' | 'createdAt'>): BehaviorEvent {
   const created = { ...event, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
@@ -153,6 +157,7 @@ export function exportPayload(): string {
       events: state.events,
       medications: state.medications,
       medicationLogs: state.medicationLogs,
+      monitoringReference: state.monitoringReference,
     },
     null,
     2,
@@ -166,6 +171,7 @@ export type ImportSummary = {
   events: BehaviorEvent[];
   medications: MedicationRecord[];
   medicationLogs: MedicationLog[];
+  monitoringReference: MonitoringReference | null;
 };
 
 /** Lê um backup exportado pelo próprio app, sem confiar no conteúdo. */
@@ -195,7 +201,7 @@ export function parseBackup(raw: string): ImportSummary {
   const journey = sanitizeJourney(source.journey);
   // Aceita também backups antigos, que guardavam as leituras em `meditations`.
   const readings = sanitizeState({ readings: source.readings ?? source.meditations }).readings;
-  return { entries, journey, readings, events: sanitizeBehaviorEvents(source.events), medications: sanitizeMedicationRecords(source.medications), medicationLogs: sanitizeMedicationLogs(source.medicationLogs) };
+  return { entries, journey, readings, events: sanitizeBehaviorEvents(source.events), medications: sanitizeMedicationRecords(source.medications), medicationLogs: sanitizeMedicationLogs(source.medicationLogs), monitoringReference: sanitizeMonitoringReference(source.monitoringReference) };
 }
 
 /** Mescla um backup: nunca duplica registro e preserva a jornada atual. */
@@ -221,6 +227,6 @@ export function mergeBackup(backup: ImportSummary): { added: number; total: numb
   for (const item of backup.medications) if (!medsById.has(item.id)) medsById.set(item.id, item);
   const logsById = new Map(state.medicationLogs.map(item => [item.id, item]));
   for (const item of backup.medicationLogs) if (!logsById.has(item.id)) logsById.set(item.id, item);
-  persist({ version: 1, entries, journey, readings, events: [...eventsById.values()], medications: [...medsById.values()], medicationLogs: [...logsById.values()] });
+  persist({ version: 1, entries, journey, readings, events: [...eventsById.values()], medications: [...medsById.values()], medicationLogs: [...logsById.values()], monitoringReference: state.monitoringReference ?? backup.monitoringReference });
   return { added, total: entries.length };
 }
