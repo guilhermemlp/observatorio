@@ -63,6 +63,47 @@ export const EMPTY_DAILY_SIGNALS: DailySignals = {
   soughtSupport: null,
 };
 
+export type MonitoringReference = { startDate: string; endDate: string; confirmedByUser: true };
+export type ReferenceComparison = { key: string; label: string; reference: number | null; recent: number | null; difference: number | null; nReference: number; nRecent: number };
+
+export function compareWithReference(
+  entries: Array<{ date: string; sleepHours: number | null; signals: DailySignals }>,
+  reference: MonitoringReference | null,
+  today: string,
+  days = 7,
+): ReferenceComparison[] {
+  const recentStart = addDaysIso(today, -(days - 1));
+  const recentEntries = entries.filter(entry => entry.date >= recentStart && entry.date <= today);
+  const referenceEntries = reference ? entries.filter(entry => entry.date >= reference.startDate && entry.date <= reference.endDate) : [];
+  const average = (values: Array<number | null>) => {
+    const valid = values.filter((value): value is number => value !== null && Number.isFinite(value));
+    return valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null;
+  };
+  const metrics: Array<{ key: string; label: string; value: (entry: typeof entries[number]) => number | null }> = [
+    { key: 'sleep', label: 'Horas de sono', value: entry => entry.sleepHours },
+    { key: 'energy', label: 'Energia', value: entry => entry.signals.energyLevel },
+    { key: 'sleepQuality', label: 'Qualidade do sono', value: entry => entry.signals.sleepQuality },
+    { key: 'impulsivity', label: 'Impulsividade', value: entry => entry.signals.impulsivity },
+    { key: 'compulsivity', label: 'Compulsividade', value: entry => entry.signals.compulsivity },
+    { key: 'rewardSeeking', label: 'Busca por recompensa', value: entry => entry.signals.rewardSeeking },
+    { key: 'disinhibition', label: 'Desinibição', value: entry => entry.signals.disinhibition },
+    { key: 'controlAbility', label: 'Capacidade de interromper impulsos', value: entry => entry.signals.controlAbility },
+    { key: 'substanceUrge', label: 'Vontade de usar substâncias', value: entry => entry.signals.substanceUrge },
+  ];
+  return metrics.map(metric => {
+    const referenceValues = referenceEntries.map(metric.value);
+    const recentValues = recentEntries.map(metric.value);
+    const referenceMean = average(referenceValues);
+    const recentMean = average(recentValues);
+    return {
+      key: metric.key, label: metric.label, reference: referenceMean, recent: recentMean,
+      difference: referenceMean !== null && recentMean !== null ? recentMean - referenceMean : null,
+      nReference: referenceValues.filter(value => value !== null).length,
+      nRecent: recentValues.filter(value => value !== null).length,
+    };
+  });
+}
+
 export type EventKind = 'impulso' | 'compulsao' | 'risco_recuperacao' | 'outro';
 
 export type BehaviorEvent = {
