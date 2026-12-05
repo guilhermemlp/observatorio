@@ -48,7 +48,7 @@
 .baseline-distributions p{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 0 0}
 html[data-theme="dark"]{color-scheme:dark}
 html[data-theme="dark"] body{background:#171c29;color:#e8ebf4}
-html[data-theme="dark"] :root{--ink:#e8ebf4;--muted:#a2abc0;--line:#343d52;--blue:#9aa8f2;--night:#111725;--paper:#222a3b}
+html[data-theme="dark"]{--ink:#e8ebf4;--muted:#a2abc0;--line:#343d52;--blue:#9aa8f2;--night:#111725;--paper:#222a3b}
 html[data-theme="dark"] .main{background:#171c29}
 html[data-theme="dark"] .topbar{background:#1c2434e8;border-color:#343d52}
 html[data-theme="dark"] .crumb,html[data-theme="dark"] .local-tag{color:#a1abc2}
