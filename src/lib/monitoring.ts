@@ -182,7 +182,7 @@ export function sanitizeMedicationRecords(raw: unknown): MedicationRecord[] {
     const source = record(item);
     if (typeof source.id !== 'string' || !shortText(source.name, 120) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(source.startDate)) || Number.isNaN(Date.parse(String(source.startDate) + 'T00:00:00'))) return [];
     const endDate = source.endDate === null || source.endDate === undefined || source.endDate === ''
-      ? null : isIsoDate(source.endDate) ? source.endDate : null;
+      ? null : (/^\\d{4}-\\d{2}-\\d{2}$/.test(String(source.endDate)) && !Number.isNaN(Date.parse(String(source.endDate) + 'T00:00:00'))) ? source.endDate : null;
     const createdAt = typeof source.createdAt === 'string' && !Number.isNaN(Date.parse(source.createdAt))
       ? source.createdAt : new Date().toISOString();
     return [{
