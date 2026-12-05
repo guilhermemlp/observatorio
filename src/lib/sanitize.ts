@@ -2,7 +2,7 @@ import { daysBetween, isoDate } from './date';
 import { newId } from './id';
 import { DEFAULT_JOURNEY_LABEL, createJourney } from './journey';
 import type { AppState, Entry, Journey, JourneyCycle, JourneyKind } from './types';
-import { EMPTY_DAILY_SIGNALS, sanitizeDailySignals, sanitizeBehaviorEvents, sanitizeMedicationRecords, sanitizeMedicationLogs } from './monitoring';
+import { EMPTY_DAILY_SIGNALS, sanitizeDailySignals, sanitizeBehaviorEvents, sanitizeMedicationRecords, sanitizeMedicationLogs, type MonitoringReference } from './monitoring';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS: JourneyKind[] = ['abstinencia', 'na', 'aa', 'terapia', 'reducao_de_danos', 'pessoal'];
@@ -120,9 +120,15 @@ export function sanitizeReadings(raw: unknown): string[] {
   return [...days].sort((a, b) => b.localeCompare(a));
 }
 
+export function sanitizeMonitoringReference(raw: unknown): MonitoringReference | null {
+  if (!isRecord(raw) || raw.confirmedByUser !== true) return null;
+  if (!isIsoDate(raw.startDate) || !isIsoDate(raw.endDate) || raw.startDate > raw.endDate) return null;
+  return { startDate: raw.startDate, endDate: raw.endDate, confirmedByUser: true };
+}
+
 export function sanitizeState(raw: unknown): AppState {
   if (!isRecord(raw)) {
-    return { version: 1, entries: [], journey: createJourney(), readings: [], events: [], medications: [], medicationLogs: [] };
+    return { version: 1, entries: [], journey: createJourney(), readings: [], events: [], medications: [], medicationLogs: [], monitoringReference: null };
   }
 
   // `meditations` era o nome antigo do campo: aceito para não perder histórico.
@@ -134,5 +140,6 @@ export function sanitizeState(raw: unknown): AppState {
     events: sanitizeBehaviorEvents(raw.events),
     medications: sanitizeMedicationRecords(raw.medications),
     medicationLogs: sanitizeMedicationLogs(raw.medicationLogs),
+    monitoringReference: sanitizeMonitoringReference(raw.monitoringReference),
   };
 }
