@@ -17,3 +17,5 @@
 .event-card .field-label input,.event-card .field-label select{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;color:#515b72;font:12px 'DM Sans';letter-spacing:0}
 .event-card .journal-bottom{grid-column:1/-1}
 @media(max-width:620px){.event-card{grid-template-columns:1fr}.event-card .field-label:has(textarea),.event-card .journal-bottom{grid-column:auto}}
+
+.form-actions,.entry-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.entry-actions{margin-top:10px}.entry-actions button{padding:5px 0}.entry-actions button:first-child{color:#667bd0}.journal-bottom .form-actions{margin-left:auto}@media(max-width:620px){.journal-bottom .form-actions{width:100%;margin-left:0}.journal-bottom .form-actions button{flex:1}}
