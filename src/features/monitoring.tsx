@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { isoDate } from '../lib/date';
-import { addBehaviorEvent, addEntry, addMedicationLog, saveMedication, useAppState } from '../lib/store';
+import { addBehaviorEvent, addEntry, addMedicationLog, deleteBehaviorEvent, saveMedication, useAppState } from '../lib/store';
 import { Button, Card, Eyebrow, Scale, Title } from '../components/ui';
 import { EMPTY_DAILY_SIGNALS, compareNumericTrend, type DailySignals, type MoodState } from '../lib/monitoring';
 
@@ -29,7 +29,7 @@ function YesNo({ label, value, onChange }: { label: string; value: boolean | nul
 }
 
 export function MonitoringPage() {
-  const { medications, entries } = useAppState();
+  const { medications, entries, events, medicationLogs } = useAppState();
   const trendItems = [
     { key: 'sleep', label: 'Horas de sono', values: entries.map(e => ({ date: e.date, value: e.sleepHours })) },
     { key: 'impulsivity', label: 'Impulsividade', values: entries.map(e => ({ date: e.date, value: e.signals?.impulsivity ?? null })) },
@@ -214,6 +214,7 @@ export function MonitoringPage() {
         {message && <p role="status" className="mt-3 text-sm text-sage-700">{message}</p>}
       </Card>
       {medications.length > 0 && <Card><Title>Medicamentos cadastrados</Title><ul className="mt-3 space-y-2">{medications.map(m=><li key={m.id} className="border-b border-sand-100 pb-2 text-sm"><strong>{m.name}</strong><p className="text-xs text-ink-400">{m.dose} · {m.schedule || 'horário não informado'} · desde {m.startDate}</p></li>)}</ul></Card>}
+      <Card><Title>Histórico de tomadas e alterações</Title>{medicationLogs.length === 0 ? <p className="mt-2 text-sm text-ink-400">Nenhum registro de tomada ou alteração.</p> : <ul className="mt-3 space-y-2">{medicationLogs.map(log => <li key={log.id} className="border-b border-sand-100 pb-2 text-xs text-ink-600">{log.date} · {medications.find(m=>m.id===log.medicationId)?.name || 'Medicamento'} · {log.status} {log.actualDose && '· '+log.actualDose}</li>)}</ul>}</Card>
     </>}
     <p className="pb-4 text-center text-xs text-ink-400">Dados ficam neste aparelho. Os registros não classificam mania, hipomania, depressão ou recaída.</p>
   </div>;
