@@ -235,7 +235,7 @@ export function MonitoringPage() {
           <select value={logStatus} onChange={e=>setLogStatus(e.target.value as typeof logStatus)} className="min-h-11 w-full rounded-xl border border-sand-200 bg-white px-3"><option value="taken">Tomado conforme prescrição</option><option value="missed">Dose esquecida / não tomada</option><option value="changed">Alteração orientada pelo profissional</option><option value="unknown">Não sei / não registrei</option></select>
           <label className="block space-y-1 text-xs text-ink-500">Horário (opcional)<input type="time" value={medTime} onChange={e=>setMedTime(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/></label>
           <input value={logDose} onChange={e=>setLogDose(e.target.value)} placeholder="Dose efetivamente tomada (opcional)" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
-          <Button block onClick={saveLog} disabled={!logMed}>Salvar registro</Button>
+          <Button className="w-full" onClick={saveLog} disabled={!logMed}>Salvar registro</Button>
         </div>}
         {message && <p role="status" className="mt-3 text-sm text-sage-700">{message}</p>}
       </Card>
