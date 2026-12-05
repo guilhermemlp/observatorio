@@ -14,6 +14,13 @@ const MOODS: { value: MoodState; label: string }[] = [
   { value: 'oscilante', label: 'Oscilante / variável' },
 ];
 
+function hoursBetween(start: string, end: string): number | null {
+  if (!start || !end) return null;
+  const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  const difference = (minutes(end) - minutes(start) + 1440) % 1440;
+  return Math.round((difference / 60) * 10) / 10;
+}
+
 function YesNo({ label, value, onChange }: { label: string; value: boolean | null; onChange: (value: boolean | null) => void }) {
   return <fieldset className="space-y-2">
     <legend className="text-sm text-ink-700">{label}</legend>
@@ -61,7 +68,7 @@ export function MonitoringPage() {
 
   const patch = (values: Partial<DailySignals>) => setSignals(current => ({ ...current, ...values }));
   const saveDaily = () => {
-    addEntry({ date, mood: null, energy: null, anxiety: null, sleepHours: null, sleepQuality: null, urge: null, note: '', tags: [], signals });
+    addEntry({ date, mood: null, energy: signals.energyLevel, anxiety: null, sleepHours: hoursBetween(signals.sleepStart, signals.wakeTime), sleepQuality: signals.sleepQuality, urge: null, note: '', tags: [], signals });
     setSaved(true);
     setMessage('Sinais do dia salvos neste aparelho.');
   };
@@ -129,6 +136,7 @@ export function MonitoringPage() {
           <label className="space-y-1 text-xs text-ink-500">Acordou<input type="time" value={signals.wakeTime} onChange={e=>patch({wakeTime:e.target.value})} className="min-h-11 w-full rounded-xl border border-sand-200 px-2"/></label>
         </div>
         <div className="mt-4 space-y-4">
+          <Scale legend="Qualidade do sono" labels={['1','2','3','4','5']} offset={1} value={signals.sleepQuality} onChange={v=>patch({sleepQuality:v})}/>
           <YesNo label="Acordou descansado?" value={signals.wokeRested} onChange={v=>patch({wokeRested:v})}/>
           <YesNo label="Sentiu que precisava dormir menos que o habitual?" value={signals.reducedSleepNeed} onChange={v=>patch({reducedSleepNeed:v})}/>
           <YesNo label="Teve dificuldade para dormir?" value={signals.difficultySleeping} onChange={v=>patch({difficultySleeping:v})}/>
@@ -137,6 +145,7 @@ export function MonitoringPage() {
       <Card>
         <Title>Energia, pensamento e atividade</Title>
         <div className="mt-4 space-y-4">
+          <Scale legend="Nível de energia" labels={['1','2','3','4','5']} offset={1} value={signals.energyLevel} onChange={v=>patch({energyLevel:v})}/>
           <YesNo label="Pensamentos mais rápidos que o habitual?" value={signals.thoughtsAccelerated} onChange={v=>patch({thoughtsAccelerated:v})}/>
           <YesNo label="Muitas ideias ou planos simultâneos?" value={signals.manyIdeas} onChange={v=>patch({manyIdeas:v})}/>
           <YesNo label="Falou mais ou mais rapidamente?" value={signals.speechIncreased} onChange={v=>patch({speechIncreased:v})}/>
