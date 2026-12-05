@@ -1,5 +1,3 @@
-import { isIsoDate } from './sanitize';
-
 /**
  * Sinais observáveis do dia. São descrições autorreferidas, não critérios
  * diagnósticos. null significa que a pessoa não informou.
@@ -156,7 +154,7 @@ export function sanitizeBehaviorEvents(raw: unknown): BehaviorEvent[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((item): BehaviorEvent[] => {
     const source = record(item);
-    if (typeof source.id !== 'string' || !isIsoDate(source.date)) return [];
+    if (typeof source.id !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(source.date)) || Number.isNaN(Date.parse(String(source.date) + 'T00:00:00'))) return [];
     const kinds: EventKind[] = ['impulso', 'compulsao', 'risco_recuperacao', 'outro'];
     const createdAt = typeof source.createdAt === 'string' && !Number.isNaN(Date.parse(source.createdAt))
       ? source.createdAt : new Date().toISOString();
@@ -182,7 +180,7 @@ export function sanitizeMedicationRecords(raw: unknown): MedicationRecord[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((item): MedicationRecord[] => {
     const source = record(item);
-    if (typeof source.id !== 'string' || !shortText(source.name, 120) || !isIsoDate(source.startDate)) return [];
+    if (typeof source.id !== 'string' || !shortText(source.name, 120) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(source.startDate)) || Number.isNaN(Date.parse(String(source.startDate) + 'T00:00:00'))) return [];
     const endDate = source.endDate === null || source.endDate === undefined || source.endDate === ''
       ? null : isIsoDate(source.endDate) ? source.endDate : null;
     const createdAt = typeof source.createdAt === 'string' && !Number.isNaN(Date.parse(source.createdAt))
@@ -205,7 +203,7 @@ export function sanitizeMedicationLogs(raw: unknown): MedicationLog[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((item): MedicationLog[] => {
     const source = record(item);
-    if (typeof source.id !== 'string' || typeof source.medicationId !== 'string' || !isIsoDate(source.date)) return [];
+    if (typeof source.id !== 'string' || typeof source.medicationId !== 'string' || (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(source.date)) || Number.isNaN(Date.parse(String(source.date) + 'T00:00:00')))) return [];
     const statuses: MedicationLog['status'][] = ['taken', 'missed', 'changed', 'unknown'];
     const createdAt = typeof source.createdAt === 'string' && !Number.isNaN(Date.parse(source.createdAt))
       ? source.createdAt : new Date().toISOString();
