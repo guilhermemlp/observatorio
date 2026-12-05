@@ -2,6 +2,7 @@ import { daysBetween, isoDate } from './date';
 import { newId } from './id';
 import { DEFAULT_JOURNEY_LABEL, createJourney } from './journey';
 import type { AppState, Entry, Journey, JourneyCycle, JourneyKind } from './types';
+import { EMPTY_DAILY_SIGNALS, sanitizeDailySignals, sanitizeBehaviorEvents, sanitizeMedicationRecords, sanitizeMedicationLogs } from './monitoring';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS: JourneyKind[] = ['abstinencia', 'na', 'aa', 'terapia', 'reducao_de_danos', 'pessoal'];
@@ -59,6 +60,7 @@ export function sanitizeEntry(raw: unknown, fallbackDate: string = isoDate()): E
     urge: numberIn(source.urge, 0, 10),
     note: text(source.note, 20_000),
     tags: dedupeTags(source.tags),
+    signals: sanitizeDailySignals(source.signals ?? EMPTY_DAILY_SIGNALS),
   };
 }
 
@@ -120,7 +122,7 @@ export function sanitizeReadings(raw: unknown): string[] {
 
 export function sanitizeState(raw: unknown): AppState {
   if (!isRecord(raw)) {
-    return { version: 1, entries: [], journey: createJourney(), readings: [] };
+    return { version: 1, entries: [], journey: createJourney(), readings: [], events: [], medications: [], medicationLogs: [] };
   }
 
   // `meditations` era o nome antigo do campo: aceito para não perder histórico.
@@ -129,5 +131,8 @@ export function sanitizeState(raw: unknown): AppState {
     entries: sanitizeEntries(raw.entries),
     journey: sanitizeJourney(raw.journey),
     readings: sanitizeReadings(raw.readings ?? raw.meditations),
+    events: sanitizeBehaviorEvents(raw.events),
+    medications: sanitizeMedicationRecords(raw.medications),
+    medicationLogs: sanitizeMedicationLogs(raw.medicationLogs),
   };
 }
