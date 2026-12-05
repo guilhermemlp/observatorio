@@ -76,11 +76,21 @@ export function MonitoringPage() {
   const patch = (values: Partial<DailySignals>) => setSignals(current => ({ ...current, ...values }));
   const saveReferencePeriod = () => {
     if (!referenceStart || !referenceEnd || referenceStart > referenceEnd) return;
+    const recentStart = new Date(isoDate() + 'T00:00:00');
+    recentStart.setDate(recentStart.getDate() - 6);
+    const recentStartIso = recentStart.toISOString().slice(0, 10);
+    if (referenceEnd >= recentStartIso) {
+      setMessage('A referência precisa terminar antes dos últimos 7 dias, para não comparar um período consigo mesmo.');
+      return;
+    }
     const selected = entries.filter(entry => entry.date >= referenceStart && entry.date <= referenceEnd);
     const distinctDays = new Set(selected.map(entry => entry.date)).size;
-    const withSignals = selected.filter(entry => entry.sleepHours !== null || entry.signals.energyLevel !== null || entry.signals.impulsivity !== null || entry.signals.compulsivity !== null).length;
-    if (distinctDays < 7 || withSignals < 5) {
-      setMessage('Escolha um período de pelo menos 7 dias, com registros em 5 dias diferentes e dados de acompanhamento.');
+    const daysWithSignals = new Set(selected.filter(entry =>
+      entry.sleepHours !== null || entry.signals.energyLevel !== null ||
+      entry.signals.impulsivity !== null || entry.signals.compulsivity !== null
+    ).map(entry => entry.date));
+    if (distinctDays < 7 || daysWithSignals.size < 5) {
+      setMessage('Escolha um período de pelo menos 7 dias, com dados de acompanhamento em 5 dias diferentes.');
       return;
     }
     setMonitoringReference({ startDate: referenceStart, endDate: referenceEnd, confirmedByUser: true });
