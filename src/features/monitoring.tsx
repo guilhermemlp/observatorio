@@ -51,6 +51,8 @@ export function MonitoringPage() {
   const [saved, setSaved] = useState(false);
   const [eventKind, setEventKind] = useState<'impulso' | 'compulsao' | 'risco_recuperacao' | 'outro'>('impulso');
   const [category, setCategory] = useState('');
+  const [eventTime, setEventTime] = useState('');
+  const [medTime, setMedTime] = useState('');
   const [urge, setUrge] = useState<number | null>(null);
   const [occurred, setOccurred] = useState<boolean | null>(null);
   const [control, setControl] = useState<number | null>(null);
@@ -73,9 +75,9 @@ export function MonitoringPage() {
     setMessage('Sinais do dia salvos neste aparelho.');
   };
   const saveEvent = () => {
-    addBehaviorEvent({ date, time: '', kind: eventKind, category, urgeIntensity: urge, behaviorOccurred: occurred, controlDifficulty: control, before, during, after, note: '' });
+    addBehaviorEvent({ date, time: eventTime, kind: eventKind, category, urgeIntensity: urge, behaviorOccurred: occurred, controlDifficulty: control, before, during, after, note: '' });
     setMessage('Evento registrado.');
-    setCategory(''); setUrge(null); setOccurred(null); setControl(null); setBefore(''); setDuring(''); setAfter('');
+    setCategory(''); setEventTime(''); setUrge(null); setOccurred(null); setControl(null); setBefore(''); setDuring(''); setAfter('');
   };
   const saveMed = () => {
     if (!medName.trim()) return;
@@ -86,9 +88,9 @@ export function MonitoringPage() {
   };
   const saveLog = () => {
     if (!logMed) return;
-    addMedicationLog({ medicationId: logMed, date, time: '', status: logStatus, actualDose: logDose, note: '' });
+    addMedicationLog({ medicationId: logMed, date, time: medTime, status: logStatus, actualDose: logDose, note: '' });
     setMessage('Registro de medicação salvo.');
-    setLogDose('');
+    setLogDose(''); setMedTime('');
   };
 
   return <div className="space-y-5">
@@ -189,6 +191,9 @@ export function MonitoringPage() {
         <label className="block space-y-1 text-sm">Categoria / comportamento
           <input value={category} onChange={e=>setCategory(e.target.value)} placeholder="Ex.: aplicativos, compras, substâncias…" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
         </label>
+        <label className="block space-y-1 text-sm">Horário (opcional)
+          <input type="time" value={eventTime} onChange={e=>setEventTime(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
+        </label>
         <Scale legend="Intensidade da vontade" labels={TEN} value={urge} onChange={setUrge}/>
         <YesNo label="O comportamento chegou a acontecer?" value={occurred} onChange={setOccurred}/>
         <Scale legend="Dificuldade de controlar ou interromper" labels={TEN} value={control} onChange={setControl}/>
@@ -226,6 +231,7 @@ export function MonitoringPage() {
         {medications.length === 0 ? <p className="mt-2 text-sm text-ink-400">Adicione primeiro um medicamento ao histórico.</p> : <div className="mt-3 space-y-3">
           <select value={logMed} onChange={e=>setLogMed(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 bg-white px-3"><option value="">Selecione o medicamento</option>{medications.map(m=><option key={m.id} value={m.id}>{m.name} · {m.dose}</option>)}</select>
           <select value={logStatus} onChange={e=>setLogStatus(e.target.value as typeof logStatus)} className="min-h-11 w-full rounded-xl border border-sand-200 bg-white px-3"><option value="taken">Tomado conforme prescrição</option><option value="missed">Dose esquecida / não tomada</option><option value="changed">Alteração orientada pelo profissional</option><option value="unknown">Não sei / não registrei</option></select>
+          <label className="block space-y-1 text-xs text-ink-500">Horário (opcional)<input type="time" value={medTime} onChange={e=>setMedTime(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/></label>
           <input value={logDose} onChange={e=>setLogDose(e.target.value)} placeholder="Dose efetivamente tomada (opcional)" className="min-h-11 w-full rounded-xl border border-sand-200 px-3"/>
           <Button block onClick={saveLog} disabled={!logMed}>Salvar registro</Button>
         </div>}
