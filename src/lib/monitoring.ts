@@ -14,6 +14,8 @@ export type MoodState =
 export type DailySignals = {
   moodState: MoodState | null;
   moodIntensity: number | null;
+  energyLevel: number | null;
+  sleepQuality: number | null;
   sleepStart: string;
   wakeTime: string;
   wokeRested: boolean | null;
@@ -38,6 +40,8 @@ export type DailySignals = {
 export const EMPTY_DAILY_SIGNALS: DailySignals = {
   moodState: null,
   moodIntensity: null,
+  energyLevel: null,
+  sleepQuality: null,
   sleepStart: '',
   wakeTime: '',
   wokeRested: null,
@@ -129,6 +133,8 @@ export function sanitizeDailySignals(raw: unknown): DailySignals {
   return {
     moodState: moodStates.includes(source.moodState as MoodState) ? (source.moodState as MoodState) : null,
     moodIntensity: nullableNumber(source.moodIntensity, 1, 5),
+    energyLevel: nullableNumber(source.energyLevel, 1, 5),
+    sleepQuality: nullableNumber(source.sleepQuality, 1, 5),
     sleepStart: timeText(source.sleepStart),
     wakeTime: timeText(source.wakeTime),
     wokeRested: nullableBoolean(source.wokeRested),
