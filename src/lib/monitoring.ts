@@ -1,3 +1,4 @@
+import { addDaysIso } from './date';
 /**
  * Sinais observáveis do dia. São descrições autorreferidas, não critérios
  * diagnósticos. null significa que a pessoa não informou.
@@ -241,16 +242,9 @@ export function compareNumericTrend(
   key = 'signal',
   label = 'Indicador',
 ): TrendSignal {
-  const cutoff = new Date(`${today}T12:00:00`);
-  const startRecent = new Date(cutoff);
-  startRecent.setDate(startRecent.getDate() - (days - 1));
-  const startPrevious = new Date(startRecent);
-  startPrevious.setDate(startPrevious.getDate() - days);
-  const recentStart = startRecent.toISOString().slice(0, 10);
-  const previousStart = startPrevious.toISOString().slice(0, 10);
-  const previousEnd = new Date(startRecent);
-  previousEnd.setDate(previousEnd.getDate() - 1);
-  const previousEndIso = previousEnd.toISOString().slice(0, 10);
+  const recentStart = addDaysIso(today, -(days - 1));
+  const previousStart = addDaysIso(today, -(days * 2 - 1));
+  const previousEndIso = addDaysIso(recentStart, -1);
   const recentValues = entries.filter(x => x.date >= recentStart && x.date <= today && x.value !== null).map(x => x.value as number);
   const previousValues = entries.filter(x => x.date >= previousStart && x.date <= previousEndIso && x.value !== null).map(x => x.value as number);
   const avg = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
