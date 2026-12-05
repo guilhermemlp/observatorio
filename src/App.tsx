@@ -17,7 +17,7 @@ const dimensions = [
  {id:'recovery',title:'Recuperação',hint:'Como esteve sua vontade de consumir substâncias?',options:['Não tive vontade','Pensamentos passageiros','Alguma vontade, consegui administrar','Vontade moderada, usei estratégias','Vontade intensa','Dificuldade para controlar a vontade']}
 ];
 const emptyStore: Store = {daily:[],entries:[]};
-const isDate = (v: unknown): v is string => typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(v) && !Number.isNaN(Date.parse(v+'T12:00:00'));
+const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v+'T12:00:00'));
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 function validateStore(value: unknown): Store {
  if (!isRecord(value) || !Array.isArray(value.daily) || !Array.isArray(value.entries)) throw new Error('Estrutura inválida');
