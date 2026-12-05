@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { isoDate } from '../lib/date';
 import { addBehaviorEvent, addEntry, addMedicationLog, saveMedication, useAppState } from '../lib/store';
 import { Button, Card, Eyebrow, Scale, Title } from '../components/ui';
-import { EMPTY_DAILY_SIGNALS, type DailySignals, type MoodState } from '../lib/monitoring';
+import { EMPTY_DAILY_SIGNALS, compareNumericTrend, type DailySignals, type MoodState } from '../lib/monitoring';
 
 const TEN = Array.from({ length: 11 }, (_, i) => String(i));
 const MOODS: { value: MoodState; label: string }[] = [
@@ -29,7 +29,15 @@ function YesNo({ label, value, onChange }: { label: string; value: boolean | nul
 }
 
 export function MonitoringPage() {
-  const { medications } = useAppState();
+  const { medications, entries } = useAppState();
+  const trendItems = [
+    { key: 'sleep', label: 'Horas de sono', values: entries.map(e => ({ date: e.date, value: e.sleepHours })) },
+    { key: 'impulsivity', label: 'Impulsividade', values: entries.map(e => ({ date: e.date, value: e.signals?.impulsivity ?? null })) },
+    { key: 'compulsivity', label: 'Compulsividade', values: entries.map(e => ({ date: e.date, value: e.signals?.compulsivity ?? null })) },
+    { key: 'reward', label: 'Busca por recompensa', values: entries.map(e => ({ date: e.date, value: e.signals?.rewardSeeking ?? null })) },
+    { key: 'substance', label: 'Vontade de usar substâncias', values: entries.map(e => ({ date: e.date, value: e.signals?.substanceUrge ?? null })) },
+  ].map(item => ({ ...item, trend: compareNumericTrend(item.values, isoDate()) }));
+  const trendText = (direction: string) => direction === 'increase' ? 'média maior' : direction === 'decrease' ? 'média menor' : direction === 'stable' ? 'sem variação relevante na média' : 'dados insuficientes';
   const [tab, setTab] = useState<'diario' | 'evento' | 'medicacao'>('diario');
   const [date, setDate] = useState(isoDate());
   const [signals, setSignals] = useState<DailySignals>({ ...EMPTY_DAILY_SIGNALS });
@@ -92,6 +100,17 @@ export function MonitoringPage() {
     <label className="block space-y-1 text-sm text-ink-600">Data do registro
       <input type="date" value={date} onChange={e=>setDate(e.target.value)} className="min-h-11 w-full rounded-xl border border-sand-200 bg-white/70 px-3"/>
     </label>
+
+    <Card>
+      <Title>Comparação das últimas semanas</Title>
+      <p className="mt-1 text-xs text-ink-400">Médias dos últimos 7 dias comparadas aos 7 dias anteriores. Descrição matemática, não alerta clínico nem inferência de causa.</p>
+      <div className="mt-3 divide-y divide-sand-100">
+        {trendItems.map(item => <div key={item.key} className="flex items-center justify-between gap-3 py-2">
+          <div><p className="text-sm text-ink-700">{item.label}</p><p className="text-[11px] text-ink-400">{item.trend.nRecent} registro(s) recentes · {item.trend.nPrevious} anteriores</p></div>
+          <span className="text-right text-xs text-ink-500">{trendText(item.trend.direction)}</span>
+        </div>)}
+      </div>
+    </Card>
 
     {tab === 'diario' && <>
       <Card>
