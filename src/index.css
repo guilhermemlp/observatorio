@@ -717,3 +717,18 @@ html[data-theme="dark"] .reference-drift{background:#1d2637;border-color:#384258
 @media(max-width:620px){.reference-drift{padding:12px}}
 
 .settings-card .text-action:disabled{opacity:.45;cursor:not-allowed}
+
+/* Viewport mobile: impede que conteúdo interno amplie a página e desloque a interface horizontalmente. */
+html,body,#root{width:100%;max-width:100%;margin-right:0;overflow-x:clip}
+.app-shell{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.main{width:100%;max-width:100%;min-width:0}
+.page{min-width:0;max-width:100%}
+@media(max-width:850px){
+ .main{min-width:0;width:100%}
+ .page{min-width:0;max-width:100%}
+ .home-welcome,.home-checkin,.home-section-heading,.home-guidance,.home-quick-links,
+ .record-heading,.checkin-summary,.checkin-section,.settings-group,.journal-card{min-width:0;max-width:100%}
+ .home-metrics,.home-quick-links{grid-template-columns:minmax(0,1fr)}
+ .home-checkin-copy,.home-guidance>div,.home-quick-links>button>span{min-width:0}
+ .home-section-heading{flex-wrap:wrap}
+}
