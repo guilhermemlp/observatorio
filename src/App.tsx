@@ -106,7 +106,6 @@ function Icon({name}:{name:string}) { const map:Record<string,string>={today:'�
 type Page='today'|'record'|'history'|'journal'|'more';
 export function App(){
  const [storageWarning,setStorageWarning]=useState('');
- const [ready,setReady]=useState(false);
  const [store,setStore]=useState<Store>(()=>{try{return readStore()}catch{return emptyStore}});
  const storeRef=useRef<Store>(emptyStore);
  const writeQueue=useRef<Promise<void>>(Promise.resolve());
@@ -145,7 +144,7 @@ export function App(){
  const importRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('observatorio.theme',theme)}catch{/* A preferência pode não ser persistida neste navegador. */}},[theme]);
  useEffect(()=>{try{localStorage.setItem('observatorio.optionalBlocks.v2',JSON.stringify(optionalBlocks))}catch{/* A preferência permanece nesta sessão. */}},[optionalBlocks]);
- useEffect(()=>{let active=true;(async()=>{let canSave=false;try{const saved=await loadDatabase();if(!active)return;if(saved){storeRef.current=saved;setStore(saved);canSave=true;}else{const legacy=readStore();await saveDatabase(legacy);if(!active)return;storeRef.current=legacy;setStore(legacy);canSave=true;}setStorageWarning('');}catch{if(active)setStorageWarning('Não foi possível concluir a leitura/migração dos dados locais. Os dados antigos foram preservados; não limpe o armazenamento do navegador e exporte um backup assim que possível.');}finally{if(active&&canSave)setReady(true);}})();return()=>{active=false;}},[]);
+ useEffect(()=>{let active=true;(async()=>{try{const saved=await loadDatabase();if(!active)return;if(saved){storeRef.current=saved;setStore(saved);}else{const legacy=readStore();await saveDatabase(legacy);if(!active)return;storeRef.current=legacy;setStore(legacy);}setStorageWarning('');}catch{if(active)setStorageWarning('Não foi possível concluir a leitura/migração dos dados locais. Os dados antigos foram preservados; não limpe o armazenamento do navegador e exporte um backup assim que possível.');}})();return()=>{active=false;}},[]);
  
  const latest=useMemo(()=>[...store.daily].sort((a,b)=>b.date.localeCompare(a.date))[0],[store.daily]);
  const standardDimensions=dimensions.slice(0,5);
