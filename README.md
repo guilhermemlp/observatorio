@@ -1,72 +1,48 @@
-# Amparo
+# Observatório
 
-Diário pessoal, local e privado para acompanhar **humor, energia, sono e impulsos** — feito
-para pessoas neurodivergentes que já se cansaram de apps que cobram, pontuam e julgam.
+Aplicativo pessoal, local-first e privado para registrar humor, energia, sono, pensamentos, comportamento, acontecimentos, anotações e informações de uso de medicações ao longo do tempo.
 
-> Não é ferramenta de diagnóstico, produtividade ou "correção" de comportamento.
-> É um lugar para observar a própria vida e, se quiser, levar o que você viu para uma conversa
-> clínica.
-
-## O que tem
-
-| Tela | O que faz |
-| --- | --- |
-| Hoje | Check-in de **1 toque** (cinco rostos) e detalhamento só se você quiser: energia, sono, impulso e nota |
-| Minha semana | Uma página com os últimos 7 dias, pronta para **imprimir ou salvar em PDF** e levar ao profissional |
-| Padrões | Humor por dia, médias de 14 dias, contextos e dias com a mensagem lida |
-| Acompanhar | Sinais diários de humor/sono/energia/pensamento, eventos antes-durante-depois, histórico de medicamentos e comparação descritiva entre duas janelas de 7 dias |
-| Diário | Busca, filtro por humor, edição e exclusão em dois passos |
-| Jornada | Contador calmo de recuperação, "só por hoje", marcos e ciclos preservados (opcional) |
-| Mensagem | Leitura diária de recuperação (365 textos offline), quando você quiser usar |
-| Ajustes | Exportação JSON, importação de backup sem duplicar e apagamento definitivo |
+O objetivo é ajudar a observar padrões e mudanças individuais, sem diagnóstico, pontuação clínica, previsão de recaída ou recomendação de alteração terapêutica.
 
 ## Princípios
 
-- **Ausente é `null`**, nunca zero — dias sem registro ficam em branco, não viram queda.
-- **Impulso ≠ comportamento**: a escala mede a intensidade do desejo, não o que foi feito.
-- **Sem streaks punitivas**: recomeçar preserva o histórico; nenhum dia "perdido".
-- **Sem diagnóstico**: nenhuma tela rotula estado clínico; padrões são descritivos.
-- **Local-first**: tudo no `localStorage` deste aparelho, funciona offline, sem conta.
-- **Acompanhamento descritivo**: tendências não são diagnósticos, alertas clínicos nem prova de causalidade; dados ausentes não são tratados como zero.
-- **Um campo já basta**: o app nunca pede mais do que você tem para dar naquele momento.
+- Os registros ficam no armazenamento local do navegador (IndexedDB, com cópia legada em localStorage).
+- Não exige conta e não envia os registros para um servidor.
+- Os campos são opcionais; um registro parcial é válido.
+- Os cinco blocos padrão são Humor, Energia e ativação, Sono, Pensamentos e cognição, e Comportamento e sociabilidade.
+- Impulsividade e compulsividade e Recuperação são blocos opcionais.
+- Dados ausentes não são interpretados como ausência de alterações.
+- Referências individuais são descritivas e dependem de observações suficientes por dimensão.
+- Acontecimentos, medicações e anotações são contexto; associação temporal não demonstra causalidade.
+- Exportação e restauração são manuais. Limpar os dados do navegador pode apagar o histórico.
 
-## Instalar no celular
+## Funcionalidades atuais
 
-1. Abra o endereço do app no navegador (Chrome, Safari ou Edge).
-2. Menu → **"Adicionar à tela inicial"** / **"Instalar app"**.
-3. Pronto: abre em tela cheia, funciona offline e os dados ficam no aparelho.
+- Check-in diário modular, com edição e datas retroativas.
+- Evolução com cobertura, distribuições de respostas e referências descritivas em construção.
+- Caderno com anotações livres e acontecimentos.
+- Cadastro de medicações e registros de uso.
+- Arquivamento de medicações para preservar o histórico associado.
+- Exportação e restauração de backup JSON.
+- Temas claro e escuro e navegação responsiva.
+- Aplicativo instalável (PWA); o service worker armazena os arquivos da aplicação, não os dados pessoais.
 
-Exporte um backup em **Ajustes → Exportar meus dados** de vez em quando. Se você limpar os dados
-do navegador, os registros somem — o `localStorage` não é backup.
-
-## Rodar
+## Desenvolvimento
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # typecheck + build de produção
-npm run preview  # confere o build
+npm run dev
+npm run typecheck
+npm run build
+npm run preview
 ```
 
-## Publicar
+A publicação é feita pelo serviço Static Site do Render conectado à branch `feature/early-warning-tracking`. Não existe backend de dados neste projeto.
 
-O deploy é automático pelo GitHub Actions a cada push na `main`. Na primeira vez:
+## Dados e privacidade
 
-1. Crie o repositório no GitHub e faça o push.
-2. Em **Settings → Pages**, escolha **Source: GitHub Actions**.
-3. O app fica em `https://<usuario>.github.io/amparo/`.
+Os dados pessoais são mantidos no dispositivo e no perfil do navegador em que foram registrados. Celular e computador não compartilham automaticamente os dados. Exporte backups periodicamente e guarde-os em local seguro. Um arquivo de backup contém informações pessoais e deve ser tratado como dado sensível.
 
-Os caminhos são relativos (`base: './'`), então funciona igual em domínio próprio ou subpasta.
+## Limites
 
-## Privacidade
-
-Nenhum dado sai do aparelho. Não há conta, servidor, analytics ou chamada externa. As 365 leituras
-são embutidas no build. O service worker guarda apenas os arquivos do app, nunca os seus registros.
-
-## Estado
-
-**v0.3** — primeira versão pensada para ser usada por outras pessoas. O que não entra agora está em
-[`IDEIAS.md`](IDEIAS.md), com data, para não virar escopo no meio do caminho.
-
-> Ferramenta de autorregistro. Não substitui avaliação, diagnóstico ou tratamento profissional.
-> Em situação de risco, procure ajuda imediata (no Brasil: CVV 188, 24h).
+O Observatório é uma ferramenta de autorregistro. Não substitui avaliação, diagnóstico ou acompanhamento profissional. Os padrões exibidos não determinam causas e não recomendam mudanças de medicação.
