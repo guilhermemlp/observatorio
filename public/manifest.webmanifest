@@ -1,7 +1,7 @@
 {
-  "name": "Amparo — diário pessoal",
-  "short_name": "Amparo",
-  "description": "Diário pessoal, local e privado para acompanhar humor, energia, sono e impulsos sem julgamento.",
+  "name": "Observatório — acompanhamento pessoal",
+  "short_name": "Observatório",
+  "description": "Acompanhamento pessoal e privado de humor, energia, sono, comportamento e padrões ao longo do tempo.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",
@@ -10,7 +10,10 @@
   "orientation": "portrait",
   "background_color": "#faf8f3",
   "theme_color": "#faf8f3",
-  "categories": ["health", "lifestyle"],
+  "categories": [
+    "health",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
