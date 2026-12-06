@@ -643,3 +643,35 @@ html[data-theme="dark"] .trajectory-panel{background:#222a3b;border-color:#38425
 html[data-theme="dark"] .trajectory-tabs button.selected{background:#d7d9f3;border-color:#d7d9f3;color:#20283a}
 html[data-theme="dark"] .trajectory-summary>div,html[data-theme="dark"] .trajectory-empty{background:#1d2637}
 @media(max-width:620px){.trajectory-panel{padding:14px}.trajectory-heading h2{font-size:18px}.trajectory-observation{grid-template-columns:88px minmax(0,1fr);gap:5px 9px}.trajectory-list-heading{align-items:flex-start;flex-direction:column;gap:3px}}
+
+
+/* Leitura conjunta da Evolução: coincidência temporal explícita, sem inferência causal. */
+.cooccurrence-panel{margin:22px 0 28px;padding:20px;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+.cooccurrence-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.cooccurrence-heading h2{margin:6px 0;font-size:21px;color:var(--ink)}
+.cooccurrence-heading p{max-width:650px;margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.cooccurrence-period{flex:0 0 auto;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px}
+.cooccurrence-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:17px 0}
+.cooccurrence-stats>div{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:11px;background:var(--surface,#f5f4f8)}
+.cooccurrence-stats b{font-size:22px;color:var(--ink)}
+.cooccurrence-stats span{font-size:10px;line-height:1.4;color:var(--muted)}
+.cooccurrence-day{padding:15px 0;border-top:1px solid var(--line)}
+.cooccurrence-day-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+.cooccurrence-day-head time{font-size:12px;font-weight:700;color:var(--ink)}
+.cooccurrence-day-head>span{font-size:10px;color:var(--muted)}
+.cooccurrence-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cooccurrence-answers>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px}
+.cooccurrence-answers b{font-size:10px;color:var(--muted)}
+.cooccurrence-answers span{font-size:11px;line-height:1.45;color:var(--ink)}
+.cooccurrence-context{margin-top:12px;padding:11px 12px;border-radius:10px;background:var(--surface,#f5f4f8)}
+.cooccurrence-context>b{display:block;margin-bottom:7px;font-size:10px;color:var(--muted)}
+.cooccurrence-context>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 9px;padding:5px 0}
+.cooccurrence-context>div+div{border-top:1px solid var(--line)}
+.cooccurrence-context>div>span,.cooccurrence-context small{font-size:10px;color:var(--muted)}
+.cooccurrence-context strong{font-size:11px;color:var(--ink)}
+.cooccurrence-no-context{margin:10px 0 0;font-size:10px;color:var(--muted)}
+.cooccurrence-empty{padding:14px;border-radius:11px;background:var(--surface,#f5f4f8);font-size:12px;line-height:1.6;color:var(--muted)}
+.cooccurrence-footnote{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:10px;line-height:1.6;color:var(--muted)}
+html[data-theme="dark"] .cooccurrence-panel{background:#222a3b;border-color:#384258}
+html[data-theme="dark"] .cooccurrence-stats>div,html[data-theme="dark"] .cooccurrence-context,html[data-theme="dark"] .cooccurrence-empty{background:#1d2637}
+@media(max-width:620px){.cooccurrence-panel{padding:14px}.cooccurrence-heading h2{font-size:18px}.cooccurrence-stats{gap:6px}.cooccurrence-stats>div{padding:9px}.cooccurrence-stats b{font-size:19px}.cooccurrence-stats span{font-size:9px}.cooccurrence-answers{grid-template-columns:1fr}.cooccurrence-day-head{align-items:flex-start;flex-direction:column;gap:4px}}
