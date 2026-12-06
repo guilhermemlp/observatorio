@@ -732,3 +732,15 @@ html,body,#root{width:100%;max-width:100%;margin-right:0;overflow-x:clip}
  .home-checkin-copy,.home-guidance>div,.home-quick-links>button>span{min-width:0}
  .home-section-heading{flex-wrap:wrap}
 }
+
+/* Versionamento explícito da referência individual. */
+.reference-version-panel{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#f5f4f8)}
+.reference-version-panel>p{margin:0 0 9px;color:var(--muted);font-size:11px;line-height:1.6}
+.reference-version-panel>.text-action{font-size:11px;font-weight:700}
+.reference-version-history{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.reference-version-history summary{cursor:pointer;color:var(--muted);font-size:10px}
+.reference-version-history>div{display:grid;gap:3px;padding:9px 0;border-bottom:1px solid var(--line)}
+.reference-version-history b{font-size:10px;color:var(--ink)}
+.reference-version-history small{font-size:10px;color:var(--muted)}
+html[data-theme="dark"] .reference-version-panel{background:#1d2637;border-color:#384258}
+@media(max-width:620px){.reference-version-panel{padding:12px}}
