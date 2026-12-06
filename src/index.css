@@ -327,3 +327,158 @@ html[data-theme="dark"] .block-preference-list .block-preference-number{
   .checkin-page .checkin-dimension>.checkin-card-head{padding:16px}
   .checkin-page .checkin-card-content{padding:14px 16px 16px}
 }
+
+
+/* Revisão de densidade visual: check-in compacto, com uma única dimensão aberta. */
+.checkin-page .checkin-card-grid,
+.checkin-page .optional-card-grid{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+}
+.checkin-page .checkin-card{
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  border-radius:14px;
+  box-shadow:none;
+}
+.checkin-page .checkin-card>.checkin-card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:0;
+  margin:0;
+  padding:13px 14px;
+  cursor:pointer;
+  list-style:none;
+}
+.checkin-page .checkin-card>.checkin-card-head::-webkit-details-marker,
+.checkin-page .checkin-card>.checkin-card-head::marker{
+  display:none;
+  content:"";
+}
+.checkin-page .checkin-card-head>div{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.checkin-page .checkin-card-head h3{
+  margin:0;
+  font-size:13px;
+  line-height:1.35;
+}
+.checkin-page .checkin-card-head p{
+  display:none;
+}
+.checkin-page .checkin-card-head .checkin-index{
+  width:27px;
+  height:27px;
+  flex-basis:27px;
+  border-radius:8px;
+  font-size:10px;
+}
+.checkin-page .checkin-card-head .answer-state{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+  font-size:10px;
+  padding:5px 8px;
+}
+.checkin-page .checkin-card[open]>.checkin-card-head{
+  border-bottom:1px solid var(--line);
+}
+.checkin-page .checkin-card-content{
+  padding:13px 14px 15px;
+}
+.checkin-page .optional-dimension{
+  width:100%;
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:none;
+}
+.checkin-page .optional-dimension>summary{
+  display:flex;
+  align-items:center;
+  min-height:0;
+  padding:13px 14px;
+}
+.checkin-page .optional-dimension[open]{
+  grid-column:auto;
+}
+.checkin-page .optional-title b{
+  font-size:13px;
+}
+.checkin-page .optional-title small{
+  display:none;
+}
+.checkin-page .optional-content{
+  padding:13px 14px 15px;
+  border-top:1px solid var(--line);
+}
+.checkin-page .checkin-summary{
+  margin:12px 0 18px;
+  padding:10px 13px;
+}
+.checkin-page .checkin-section{
+  margin:18px 0 24px;
+}
+.checkin-page .checkin-section-heading{
+  margin-bottom:10px;
+}
+.checkin-page .checkin-section-heading h2{
+  font-size:19px;
+}
+.checkin-page .checkin-section-heading p{
+  max-width:42rem;
+}
+.checkin-page .checkin-footer{
+  margin-top:18px;
+  padding:10px 12px;
+}
+.checkin-page .checkin-footer>span{
+  font-size:10px;
+}
+@media(max-width:620px){
+  .checkin-page .record-heading{
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .checkin-page .record-heading .intro{
+    font-size:12px;
+    line-height:1.5;
+    margin-top:6px;
+  }
+  .checkin-page .checkin-card>.checkin-card-head,
+  .checkin-page .optional-dimension>summary{
+    padding:12px;
+  }
+  .checkin-page .checkin-card-content,
+  .checkin-page .optional-content{
+    padding:12px;
+  }
+  .checkin-page .checkin-footer{
+    bottom:6px;
+    gap:8px;
+  }
+  .checkin-page .checkin-footer .form-actions{
+    gap:6px;
+  }
+  .checkin-page .checkin-footer .button-quiet{
+    padding:9px 10px;
+  }
+  .checkin-page .checkin-footer .button-primary{
+    padding:10px 12px;
+  }
+}
+html[data-theme="dark"] .checkin-page .checkin-card[open]>.checkin-card-head,
+html[data-theme="dark"] .checkin-page .optional-content{
+  border-color:#384258;
+}
