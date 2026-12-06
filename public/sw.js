@@ -1,4 +1,4 @@
-const CACHE = 'amparo-v1';
+const CACHE = 'observatorio-v2';
 
 const SHELL = [
   './',
