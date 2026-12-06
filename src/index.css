@@ -749,3 +749,16 @@ html[data-theme="dark"] .reference-version-panel{background:#1d2637;border-color
 .dimension-reading{display:block;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.55;font-weight:400;max-width:62ch}
 .checkin-card-head>div>div,.optional-title{min-width:0}
 .optional-title .dimension-reading{white-space:normal}
+
+
+/* Qualidade da amostra: cobertura e espaçamento explícitos, sem selo de estabilidade. */
+.data-quality-panel{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#f5f4f8)}
+.data-quality-panel>p{margin:10px 0 0;color:var(--ink);font-size:11px;line-height:1.6}
+.data-quality-panel>small{display:block;margin-top:9px;color:var(--muted);font-size:10px;line-height:1.55}
+.data-quality-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.data-quality-stats>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;border-radius:9px;background:var(--paper)}
+.data-quality-stats b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.data-quality-stats span{font-size:9px;line-height:1.4;color:var(--muted)}
+html[data-theme="dark"] .data-quality-panel{background:#1d2637;border-color:#384258}
+html[data-theme="dark"] .data-quality-stats>div{background:#222a3b}
+@media(max-width:620px){.data-quality-panel{padding:12px}.data-quality-stats{gap:5px}.data-quality-stats>div{padding:8px}.data-quality-stats b{font-size:15px}.data-quality-stats span{font-size:8px}}
