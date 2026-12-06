@@ -771,3 +771,18 @@ html[data-theme="dark"] .data-quality-stats>div{background:#222a3b}
 .comparison-quality>small{grid-column:1/-1;color:var(--muted);font-size:10px;line-height:1.5}
 html[data-theme="dark"] .comparison-quality{background:#1d2637;border-color:#384258}
 @media(max-width:420px){.comparison-quality{grid-template-columns:1fr}.comparison-quality>small{grid-column:auto}}
+
+
+/* Bloco opcional de ciclo menstrual: campos agrupados e responsivos. */
+.cycle-card{margin-top:12px}
+.cycle-content{padding-top:12px}
+.cycle-field-group{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.cycle-field-group h4{margin:0 0 10px;color:var(--ink);font-size:12px;letter-spacing:.02em}
+.cycle-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cycle-fields .detail-field{min-width:0}
+.cycle-fields textarea{width:100%;min-height:58px;resize:vertical;box-sizing:border-box}
+.cycle-fields select,.cycle-content>label input{width:100%;box-sizing:border-box}
+.cycle-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.cycle-actions small{max-width:42ch;color:var(--muted);font-size:10px;line-height:1.5}
+html[data-theme="dark"] .cycle-field-group,html[data-theme="dark"] .cycle-actions{border-color:#384258}
+@media(max-width:620px){.cycle-fields{grid-template-columns:minmax(0,1fr)}.cycle-actions{align-items:stretch;flex-direction:column}.cycle-actions .button-primary{width:100%;justify-content:center}}
