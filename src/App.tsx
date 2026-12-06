@@ -258,11 +258,11 @@ export function App(){
   const columns=[{key:'date',label:'Data'},...dimensions.map(d=>({key:d.id,label:d.title})),...detailFields.map(f=>({key:f.id,label:f.label}))];
   const cell=(value:unknown)=>{
    let text=String(value??'');
-   if(/^[=+@\\-\\t\\r]/.test(text))text="'"+text;
+   if(/^[=+@\-\t\r]/.test(text))text="'"+text;
    return '"'+text.replace(/"/g,'""')+'"';
   };
   const rows=[columns.map(c=>cell(c.label)).join(';'),...ordered.map(item=>columns.map(column=>cell(column.key==='date'?item.date:item.answers[column.key]??item.details?.[column.key]??'')).join(';'))];
-  const blob=new Blob(['\\uFEFF'+rows.join('\\r\\n')],{type:'text/csv;charset=utf-8'});
+  const blob=new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='observatorio-registros-diarios.csv';link.click();URL.revokeObjectURL(url);
  };
  const exportCycleCsv=()=>{const items=[...(store.cycleEntries||[])].sort((a,b)=>a.date.localeCompare(b.date));if(!items.length)return;const labels=new Map(cycleFieldGroups.flatMap(group=>group.fields));const keys=[...new Set(items.flatMap(item=>Object.keys(item.fields)))];const columns:[string,string][]=[['date','Data do registro'],['cycleStartDate','Início do ciclo'],...keys.map(key=>[key,labels.get(key)||key] as [string,string])];const cell=(value:unknown)=>{let text=String(value??'');if(/^[=+@\\-\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};const rows=[columns.map(column=>cell(column[1])).join(';'),...items.map(item=>columns.map(([key])=>cell(key==='date'?item.date:key==='cycleStartDate'?item.cycleStartDate:item.fields[key]||'')).join(';'))];const blob=new Blob(['\\uFEFF'+rows.join('\\r\\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='observatorio-ciclo-menstrual.csv';link.click();URL.revokeObjectURL(url);};
