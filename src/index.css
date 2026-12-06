@@ -762,3 +762,12 @@ html[data-theme="dark"] .reference-version-panel{background:#1d2637;border-color
 html[data-theme="dark"] .data-quality-panel{background:#1d2637;border-color:#384258}
 html[data-theme="dark"] .data-quality-stats>div{background:#222a3b}
 @media(max-width:620px){.data-quality-panel{padding:12px}.data-quality-stats{gap:5px}.data-quality-stats>div{padding:8px}.data-quality-stats b{font-size:15px}.data-quality-stats span{font-size:8px}}
+
+
+/* Contexto de cobertura para comparação com a referência. */
+.comparison-quality{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#f5f4f8)}
+.comparison-quality>span{font-size:10px;line-height:1.5;color:var(--muted)}
+.comparison-quality>span b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.comparison-quality>small{grid-column:1/-1;color:var(--muted);font-size:10px;line-height:1.5}
+html[data-theme="dark"] .comparison-quality{background:#1d2637;border-color:#384258}
+@media(max-width:420px){.comparison-quality{grid-template-columns:1fr}.comparison-quality>small{grid-column:auto}}
