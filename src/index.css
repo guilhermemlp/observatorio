@@ -522,3 +522,35 @@ html[data-theme="dark"] .history-timeline{background:#222a3b;border-color:#38425
  .history-distributions>summary,.history-timeline>summary{padding:13px;gap:8px;font-size:12px}
  .history-distributions>summary small,.history-timeline>summary small{max-width:105px}
 }
+
+
+/* Caderno: escrita principal visível; contexto e históricos sob demanda. */
+.journal-secondary{
+  margin:20px 0;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--paper);
+  overflow:hidden;
+}
+.journal-secondary>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 17px;
+  color:var(--ink);
+  font-size:13px;
+  font-weight:650;
+  cursor:pointer;
+  list-style:none;
+}
+.journal-secondary>summary::-webkit-details-marker{display:none}
+.journal-secondary>summary::after{content:'＋';color:var(--blue);font-size:17px;font-weight:400}
+.journal-secondary[open]>summary::after{content:'−'}
+.journal-secondary>summary small{margin-left:auto;color:var(--muted);font-size:10px;font-weight:400;text-align:right}
+.journal-secondary>.intro,.journal-secondary>.journal-card,.journal-secondary>.entries{margin-left:14px;margin-right:14px}
+.journal-secondary>.intro{margin-top:12px}
+.journal-secondary>.journal-card{margin-bottom:14px}
+.journal-secondary>.entries{padding-bottom:14px}
+html[data-theme="dark"] .journal-secondary{background:#222a3b;border-color:#384258}
+@media(max-width:620px){.journal-secondary>summary{padding:13px;font-size:12px}.journal-secondary>summary small{max-width:125px}}
