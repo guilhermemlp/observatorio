@@ -687,3 +687,23 @@ html[data-theme="dark"] .cooccurrence-stats>div,html[data-theme="dark"] .cooccur
 .sequence-insight>small{display:block;margin-top:8px;color:var(--muted);font-size:10px;line-height:1.55}
 html[data-theme="dark"] .sequence-insight{background:#1d2637;border-color:#384258}
 @media(max-width:620px){.sequence-insight{padding:12px}.sequence-insight-head{align-items:flex-start;flex-direction:column;gap:4px}.sequence-insight-head span{text-align:left}}
+
+
+/* Comparação estritamente posterior à janela de referência, sem sobreposição de amostras. */
+.reference-comparison{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#f5f4f8)}
+.reference-comparison>p{margin:0;color:var(--ink);font-size:11px;line-height:1.6}
+.reference-comparison>small{display:block;margin-top:10px;color:var(--muted);font-size:10px;line-height:1.55}
+.reference-compare-list{display:grid;gap:12px;margin-top:12px}
+.reference-compare-row{padding-top:10px;border-top:1px solid var(--line)}
+.reference-compare-label{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:11px}
+.reference-compare-label>b{font-weight:600;color:var(--ink)}
+.reference-compare-label>span{color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reference-compare-label strong{display:inline-block;margin-left:5px;color:var(--muted);font-weight:700}
+.reference-compare-label strong.changed{color:var(--accent,#7865b3)}
+.reference-compare-bars{display:grid;gap:5px;margin-top:7px}
+.reference-compare-bars>div{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:8px}
+.reference-compare-bars small{font-size:9px;color:var(--muted)}
+.reference-compare-bars .distribution-track{height:6px}
+.reference-compare-bars .distribution-track i{display:block;height:100%;border-radius:inherit;background:var(--accent,#7865b3)}
+html[data-theme="dark"] .reference-comparison{background:#1d2637;border-color:#384258}
+@media(max-width:620px){.reference-comparison{padding:12px}.reference-compare-label{align-items:flex-start;flex-direction:column;gap:3px}.reference-compare-label>span{text-align:left;white-space:normal}}
