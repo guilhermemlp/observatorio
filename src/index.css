@@ -744,3 +744,8 @@ html,body,#root{width:100%;max-width:100%;margin-right:0;overflow-x:clip}
 .reference-version-history small{font-size:10px;color:var(--muted)}
 html[data-theme="dark"] .reference-version-panel{background:#1d2637;border-color:#384258}
 @media(max-width:620px){.reference-version-panel{padding:12px}}
+
+/* Orientações de leitura para evitar que dimensões relacionadas sejam confundidas. */
+.dimension-reading{display:block;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.55;font-weight:400;max-width:62ch}
+.checkin-card-head>div>div,.optional-title{min-width:0}
+.optional-title .dimension-reading{white-space:normal}
