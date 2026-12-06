@@ -482,3 +482,43 @@ html[data-theme="dark"] .checkin-page .checkin-card[open]>.checkin-card-head,
 html[data-theme="dark"] .checkin-page .optional-content{
   border-color:#384258;
 }
+
+
+/* Evolução e configurações: conteúdo secundário recolhido para reduzir a carga visual. */
+.history-distributions,
+.history-timeline{
+  margin:16px 0 22px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--paper);
+  overflow:hidden;
+}
+.history-distributions>summary,
+.history-timeline>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 17px;
+  color:var(--ink);
+  font-size:13px;
+  font-weight:650;
+  cursor:pointer;
+  list-style:none;
+}
+.history-distributions>summary::-webkit-details-marker,
+.history-timeline>summary::-webkit-details-marker{display:none}
+.history-distributions>summary::after,
+.history-timeline>summary::after{content:'＋';color:var(--blue);font-size:17px;font-weight:400}
+.history-distributions[open]>summary::after,
+.history-timeline[open]>summary::after{content:'−'}
+.history-distributions>summary small,
+.history-timeline>summary small{margin-left:auto;color:var(--muted);font-size:10px;font-weight:400;text-align:right}
+.history-distributions[open]>.distribution-grid,
+.history-timeline[open]>.timeline{padding:0 14px 14px}
+html[data-theme="dark"] .history-distributions,
+html[data-theme="dark"] .history-timeline{background:#222a3b;border-color:#384258}
+@media(max-width:620px){
+ .history-distributions>summary,.history-timeline>summary{padding:13px;gap:8px;font-size:12px}
+ .history-distributions>summary small,.history-timeline>summary small{max-width:105px}
+}
