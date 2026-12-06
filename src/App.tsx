@@ -25,7 +25,7 @@ const detailOptions = new Map(detailFields.map(field=>[field.id,field.options]))
 const eventCategories = ['Trabalho','Relacionamento','Família','Saúde','Rotina','Conflito','Conquista','Estresse','Recuperação','Outro'];
 const emptyStore: Store = {daily:[],entries:[],events:[],medications:[],medicationLogs:[]};
 const isDate = (v: unknown): v is string => { if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const [year,month,day]=v.split('-').map(Number);const parsed=new Date(Date.UTC(year,month-1,day));return parsed.getUTCFullYear()===year&&parsed.getUTCMonth()===month-1&&parsed.getUTCDate()===day; };
-const isTimestamp = (value: string) => value.trim().length>0 && Number.isFinite(Date.parse(value));
+const isTimestamp = (value: unknown): value is string => typeof value==='string' && value.trim().length>0 && Number.isFinite(Date.parse(value));
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 function validateStore(value: unknown): Store {
  if (!isRecord(value) || !Array.isArray(value.daily) || !Array.isArray(value.entries) || (value.events!==undefined && !Array.isArray(value.events)) || (value.medications!==undefined && !Array.isArray(value.medications)) || (value.medicationLogs!==undefined && !Array.isArray(value.medicationLogs)) || (value.medicationChanges!==undefined && !Array.isArray(value.medicationChanges))) throw new Error('Estrutura inválida');
