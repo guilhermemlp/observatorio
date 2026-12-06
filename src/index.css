@@ -554,3 +554,58 @@ html[data-theme="dark"] .history-timeline{background:#222a3b;border-color:#38425
 .journal-secondary>.entries{padding-bottom:14px}
 html[data-theme="dark"] .journal-secondary{background:#222a3b;border-color:#384258}
 @media(max-width:620px){.journal-secondary>summary{padding:13px;font-size:12px}.journal-secondary>summary small{max-width:125px}}
+
+
+/* Início: painel de orientação diária, com leitura rápida e ações claras. */
+.home-page{max-width:1040px}
+.home-welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:4px 0 28px}
+.home-welcome h1{margin:8px 0 0;font-size:clamp(34px,5vw,52px);line-height:1.04;letter-spacing:-.045em}
+.home-date{padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;white-space:nowrap}
+.home-checkin{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 26px;border-radius:19px;background:var(--ink);color:var(--paper);margin-bottom:34px}
+.home-checkin-copy{max-width:590px}
+.home-checkin .panel-label{color:#c6c5dc}
+.home-checkin h2{margin:9px 0 6px;font-size:23px;letter-spacing:-.025em}
+.home-checkin p{margin:0;color:inherit;opacity:.78;font-size:13px;line-height:1.6}
+.home-checkin .button-primary{flex-shrink:0;white-space:nowrap}
+.home-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 14px}
+.home-section-heading h2{margin:5px 0 0;font-size:22px}
+.home-section-heading .text-action{white-space:nowrap}
+.home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-metric{min-width:0;padding:17px 18px;border:1px solid var(--line);border-radius:15px;background:var(--paper);display:flex;flex-direction:column;gap:7px}
+.home-metric>span{font-size:9px;letter-spacing:.12em;font-weight:700;color:var(--muted)}
+.home-metric>b{font-size:29px;line-height:1.15;letter-spacing:-.035em;color:var(--ink)}
+.home-metric>b.home-metric-date{font-size:19px;letter-spacing:-.02em}
+.home-metric>b.home-metric-state{font-size:17px;letter-spacing:0}
+.home-metric>small{font-size:11px;color:var(--muted)}
+.home-guidance{display:flex;gap:13px;align-items:flex-start;margin:20px 0;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface,transparent)}
+.home-guidance .info-mark{flex:0 0 auto}
+.home-guidance b{font-size:12px;color:var(--ink)}
+.home-guidance p{margin:5px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
+.home-quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+.home-quick-links>button{display:flex;align-items:center;gap:12px;text-align:left;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);cursor:pointer}
+.home-quick-links>button>span:last-child{margin-left:auto;color:var(--muted)}
+.home-quick-links b,.home-quick-links small{display:block}
+.home-quick-links b{font-size:12px}
+.home-quick-links small{margin-top:4px;font-size:10px;color:var(--muted)}
+.home-link-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--surface,#f1eff7);color:var(--ink);font-size:17px;flex:0 0 auto}
+html[data-theme="dark"] .home-checkin{background:#303b56;color:#f4f3fb}
+html[data-theme="dark"] .home-link-icon{background:#343e56;color:#e8e5fa}
+@media(max-width:650px){
+ .home-welcome{align-items:flex-start;margin-bottom:20px}
+ .home-welcome h1{font-size:37px}
+ .home-date{font-size:10px;padding:7px 9px}
+ .home-checkin{align-items:stretch;flex-direction:column;padding:20px;gap:16px;margin-bottom:27px}
+ .home-checkin h2{font-size:20px}
+ .home-checkin .button-primary{width:100%;justify-content:center}
+ .home-section-heading h2{font-size:19px}
+ .home-metrics{gap:8px}
+ .home-metric{padding:13px 11px;gap:6px;border-radius:12px}
+ .home-metric>span{font-size:8px;letter-spacing:.06em}
+ .home-metric>b{font-size:24px}
+ .home-metric>b.home-metric-date{font-size:14px}
+ .home-metric>b.home-metric-state{font-size:14px}
+ .home-metric>small{font-size:9px;line-height:1.35}
+ .home-guidance{padding:13px;margin:15px 0}
+ .home-quick-links{grid-template-columns:1fr;gap:8px;margin-top:17px}
+ .home-quick-links>button{padding:13px}
+}
