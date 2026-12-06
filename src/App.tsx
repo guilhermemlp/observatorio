@@ -106,6 +106,7 @@ function Icon({name}:{name:string}) { const map:Record<string,string>={today:'�
 type Page='today'|'record'|'history'|'journal'|'more';
 export function App(){
  const [storageWarning,setStorageWarning]=useState('');
+ const [ready,setReady]=useState(false);
  const [store,setStore]=useState<Store>(()=>{try{return readStore()}catch{return emptyStore}});
  const storeRef=useRef<Store>(emptyStore);
  const writeQueue=useRef<Promise<void>>(Promise.resolve());
@@ -144,7 +145,7 @@ export function App(){
  const importRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('observatorio.theme',theme)}catch{/* A preferência pode não ser persistida neste navegador. */}},[theme]);
  useEffect(()=>{try{localStorage.setItem('observatorio.optionalBlocks.v2',JSON.stringify(optionalBlocks))}catch{/* A preferência permanece nesta sessão. */}},[optionalBlocks]);
- useEffect(()=>{let active=true;(async()=>{try{const saved=await loadDatabase();if(!active)return;if(saved){storeRef.current=saved;setStore(saved);}else{const legacy=readStore();await saveDatabase(legacy);if(!active)return;storeRef.current=legacy;setStore(legacy);}setStorageWarning('');}catch{if(active)setStorageWarning('Não foi possível concluir a leitura/migração dos dados locais. Os dados antigos foram preservados; não limpe o armazenamento do navegador e exporte um backup assim que possível.');}})();return()=>{active=false;}},[]);
+ useEffect(()=>{let active=true;(async()=>{try{const saved=await loadDatabase();if(!active)return;if(saved){storeRef.current=saved;setStore(saved);}else{const legacy=readStore();await saveDatabase(legacy);if(!active)return;storeRef.current=legacy;setStore(legacy);}setStorageWarning('');setReady(true);}catch{if(active)setStorageWarning('Não foi possível concluir a leitura/migração dos dados locais. Os dados antigos foram preservados; não limpe o armazenamento do navegador e tente recarregar o aplicativo.');}})();return()=>{active=false;}},[]);
  
  const latest=useMemo(()=>[...store.daily].sort((a,b)=>b.date.localeCompare(a.date))[0],[store.daily]);
  const standardDimensions=dimensions.slice(0,5);
@@ -189,6 +190,7 @@ export function App(){
  const visibleDimensionIds=[...standardDimensions.map(d=>d.id),...optionalDimensions.map(d=>d.id)];
  const answered=visibleDimensionIds.filter(id=>!!answers[id]).length;
  const nav:[Page,string,string][]=[['today','Início','today'],['record','Registrar','record'],['history','Evolução','history'],['journal','Caderno','journal'],['more','Mais','more']];
+ if(!ready)return <div className="app-shell"><main className="page"><section className="settings-card"><b>{storageWarning?'Não foi possível abrir seus dados locais':'Carregando seus dados...'}</b><p>{storageWarning||'Aguarde enquanto o Observatório verifica o armazenamento deste dispositivo.'}</p>{storageWarning&&<button onClick={()=>window.location.reload()}>Tentar novamente</button>}</section></main></div>;
  return <div className="app-shell">
   <aside className="side"><div className="wordmark"><span className="brand-symbol">◌</span><div><b>OBSERVATÓRIO</b><small>um espaço de observação</small></div></div><div className="side-label">SEU ESPAÇO</div>{nav.map(([id,label,icon])=><button key={id} className={'side-link '+(page===id?'chosen':'')} onClick={()=>navigate(id)}><Icon name={icon}/>{label}</button>)}<div className="side-note"><Icon name="lock"/> <span>Seus registros ficam neste dispositivo.</span></div></aside>
   <main className="main"><header className="topbar"><span className="mobile-brand">◌ OBSERVATÓRIO</span><span className="crumb">ESPAÇO PESSOAL <i>/</i> {nav.find(x=>x[0]===page)?.[1].toUpperCase()}</span><div className="topbar-actions"><button className="theme-toggle" type="button" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} aria-label={theme==='dark'?'Ativar modo claro':'Ativar modo escuro'} title={theme==='dark'?'Ativar modo claro':'Ativar modo escuro'}><span aria-hidden="true">{theme==='dark'?'☼':'☾'}</span><span>{theme==='dark'?'Modo claro':'Modo escuro'}</span></button><span className="local-tag">● ARMAZENAMENTO LOCAL</span></div></header>
