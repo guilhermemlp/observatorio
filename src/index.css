@@ -786,3 +786,10 @@ html[data-theme="dark"] .comparison-quality{background:#1d2637;border-color:#384
 .cycle-actions small{max-width:42ch;color:var(--muted);font-size:10px;line-height:1.5}
 html[data-theme="dark"] .cycle-field-group,html[data-theme="dark"] .cycle-actions{border-color:#384258}
 @media(max-width:620px){.cycle-fields{grid-template-columns:minmax(0,1fr)}.cycle-actions{align-items:stretch;flex-direction:column}.cycle-actions .button-primary{width:100%;justify-content:center}}
+
+.cycle-history{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.cycle-history>summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;color:var(--ink);font-size:11px;font-weight:650}
+.cycle-history>summary small{color:var(--muted);font-size:10px;font-weight:400}
+.cycle-history .entries{margin-top:8px}
+html[data-theme="dark"] .cycle-history{border-color:#384258}
+@media(max-width:620px){.cycle-history>summary{align-items:flex-start;flex-direction:column;gap:4px}}
