@@ -805,3 +805,53 @@ html[data-theme="dark"] .cycle-summary-stats>div{border-color:#384258;background
 @media(max-width:620px){.cycle-summary-stats{grid-template-columns:1fr}.cycle-summary-stats>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.cycle-summary-stats b{flex:0 0 auto}.cycle-summary-stats span{text-align:right;margin-top:0}}
 
 .cycle-safety-note{margin:12px 0 0;padding:10px 12px;border-left:2px solid var(--accent);background:var(--surface);color:var(--muted);font-size:10px;line-height:1.55}
+
+
+/* Ciclo menstrual — hierarquia, leitura rápida e alvos de toque */
+.cycle-content{display:flex;flex-direction:column;gap:12px}
+.cycle-progress{padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.cycle-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);font-size:12px}
+.cycle-progress-heading span{color:var(--muted);font-size:10px;font-weight:500;text-align:right}
+.cycle-progress-track{height:5px;margin:10px 0 8px;overflow:hidden;border-radius:99px;background:var(--line)}
+.cycle-progress-track span{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .2s ease}
+.cycle-progress>small,.cycle-start-panel>div small{display:block;color:var(--muted);font-size:10px;line-height:1.5}
+.cycle-start-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.75fr);align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.cycle-start-panel>div>b{display:block;margin-bottom:4px;color:var(--ink);font-size:12px}
+.cycle-start-panel .detail-field{margin:0}
+.cycle-field-group{margin:0;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.cycle-field-group>summary{display:flex;min-height:56px;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:pointer;list-style:none}
+.cycle-field-group>summary::-webkit-details-marker,.cycle-overview>summary::-webkit-details-marker{display:none}
+.cycle-field-group>summary>span:first-child{display:flex;min-width:0;flex-direction:column;gap:3px}
+.cycle-field-group>summary b{color:var(--ink);font-size:12px;font-weight:650}
+.cycle-field-group>summary small{color:var(--muted);font-size:10px;font-weight:400}
+.cycle-group-chevron{flex:0 0 auto;color:var(--muted);font-size:17px;transition:transform .18s ease}
+.cycle-field-group[open]>summary{border-bottom:1px solid var(--line)}
+.cycle-field-group[open] .cycle-group-chevron{transform:rotate(180deg)}
+.cycle-fields{padding:12px;gap:12px}
+.cycle-fields .detail-field{display:flex;min-width:0;flex-direction:column;gap:6px;color:var(--ink);font-size:11px;font-weight:550}
+.cycle-fields input,.cycle-fields select,.cycle-fields textarea,.cycle-start-panel input{min-height:44px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--background,var(--surface));color:var(--ink);font:inherit;font-size:13px;box-sizing:border-box}
+.cycle-fields textarea{min-height:72px;resize:vertical;line-height:1.45}
+.cycle-fields input:focus,.cycle-fields select:focus,.cycle-fields textarea:focus,.cycle-start-panel input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cycle-actions{align-items:flex-start;padding:14px 0 4px}
+.cycle-actions small{max-width:48ch}
+.cycle-actions .button-primary{min-height:46px;padding:0 18px;border-radius:12px}
+.cycle-overview{margin-top:2px;padding:0 13px;border:1px solid var(--line);border-radius:13px}
+.cycle-overview>summary{display:flex;min-height:48px;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--ink);font-size:11px;font-weight:650}
+.cycle-overview>summary small{color:var(--muted);font-size:10px;font-weight:400;text-align:right}
+.cycle-overview[open]>summary{border-bottom:1px solid var(--line)}
+.cycle-overview .cycle-safety-note{margin:12px 0}
+.cycle-overview .cycle-summary-stats{margin-top:12px}
+.cycle-overview .cycle-history{margin-bottom:12px}
+html[data-theme="dark"] .cycle-progress,html[data-theme="dark"] .cycle-start-panel,html[data-theme="dark"] .cycle-field-group,html[data-theme="dark"] .cycle-overview{border-color:#384258;background:#202a3a}
+html[data-theme="dark"] .cycle-fields input,html[data-theme="dark"] .cycle-fields select,html[data-theme="dark"] .cycle-fields textarea,html[data-theme="dark"] .cycle-start-panel input{border-color:#46536a;background:#182233;color:var(--ink)}
+@media(max-width:620px){
+ .cycle-start-panel{grid-template-columns:minmax(0,1fr);gap:10px}
+ .cycle-start-panel .detail-field{max-width:none}
+ .cycle-fields{grid-template-columns:minmax(0,1fr);padding:11px}
+ .cycle-fields .detail-field{font-size:12px}
+ .cycle-fields input,.cycle-fields select,.cycle-fields textarea,.cycle-start-panel input{min-height:46px;font-size:14px}
+ .cycle-progress-heading{align-items:flex-start;flex-direction:column;gap:4px}
+ .cycle-progress-heading span{text-align:left}
+ .cycle-overview>summary{align-items:flex-start;flex-direction:column;justify-content:center;gap:4px;padding:10px 0}
+ .cycle-overview>summary small{text-align:left}
+}
