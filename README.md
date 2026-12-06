@@ -21,8 +21,9 @@ O objetivo é ajudar a observar padrões e mudanças individuais, sem diagnósti
 - Check-in diário modular, com edição e datas retroativas.
 - Evolução com cobertura, distribuições de respostas e referências descritivas em construção.
 - Caderno com anotações livres e acontecimentos.
-- Cadastro de medicações e registros de uso.
+- Cadastro de medicações, registros de uso e histórico de alterações de nome, dose e frequência.
 - Arquivamento de medicações para preservar o histórico associado.
+- Gravações serializadas no IndexedDB; a interface só confirma alterações após a persistência terminar.
 - Exportação e restauração de backup JSON.
 - Temas claro e escuro e navegação responsiva.
 - Aplicativo instalável (PWA); o service worker armazena os arquivos da aplicação, não os dados pessoais.
