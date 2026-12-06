@@ -803,3 +803,5 @@ html[data-theme="dark"] .cycle-history{border-color:#384258}
 .cycle-history{margin-top:8px}
 html[data-theme="dark"] .cycle-summary-stats>div{border-color:#384258;background:#202a3a}
 @media(max-width:620px){.cycle-summary-stats{grid-template-columns:1fr}.cycle-summary-stats>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.cycle-summary-stats b{flex:0 0 auto}.cycle-summary-stats span{text-align:right;margin-top:0}}
+
+.cycle-safety-note{margin:12px 0 0;padding:10px 12px;border-left:2px solid var(--accent);background:var(--surface);color:var(--muted);font-size:10px;line-height:1.55}
