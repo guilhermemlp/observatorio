@@ -715,3 +715,5 @@ html[data-theme="dark"] .reference-comparison{background:#1d2637;border-color:#3
 .reference-drift>small{display:block;margin-top:10px;color:var(--muted);font-size:10px;line-height:1.55}
 html[data-theme="dark"] .reference-drift{background:#1d2637;border-color:#384258}
 @media(max-width:620px){.reference-drift{padding:12px}}
+
+.settings-card .text-action:disabled{opacity:.45;cursor:not-allowed}
