@@ -127,6 +127,7 @@ export function App(){
  useEffect(()=>{let active=true;(async()=>{let canSave=false;try{const saved=await loadDatabase();if(!active)return;if(saved){setStore(saved);canSave=true;}else{const legacy=readStore();await saveDatabase(legacy);if(!active)return;setStore(legacy);canSave=true;}setStorageWarning('');}catch{if(active)setStorageWarning('Não foi possível concluir a leitura/migração dos dados locais. Os dados antigos foram preservados; não limpe o armazenamento do navegador e exporte um backup assim que possível.');}finally{if(active&&canSave)setReady(true);}})();return()=>{active=false;}},[]);
  useEffect(()=>{if(!ready)return;let active=true;(async()=>{try{await saveDatabase(store);if(active)setStorageWarning('');}catch{if(active)setStorageWarning('Falha ao salvar no banco local. Exporte um backup assim que possível e não limpe os dados do navegador.');}})();try{localStorage.setItem(KEY,JSON.stringify(store));}catch{/* IndexedDB remains the primary store. */}return()=>{active=false;}},[store,ready]);
  const latest=useMemo(()=>[...store.daily].sort((a,b)=>b.date.localeCompare(a.date))[0],[store.daily]);
+ const baselineSummary=useMemo(()=>{const first=[...store.daily].sort((a,b)=>a.date.localeCompare(b.date))[0];if(!first)return {state:'Aguardando início',detail:'A referência começa com o primeiro registro.'};const start=new Date(first.date+'T12:00:00');const end=new Date(start);end.setDate(end.getDate()+27);const endKey=end.toISOString().slice(0,10);const count=store.daily.filter(r=>r.date>=first.date&&r.date<=endKey).length;return count>=14?{state:'Disponível',detail:'Referência inicial: '+count+' dias registrados na janela.'}:{state:'Em construção',detail:count+' de 14 dias mínimos na janela inicial.'};},[store.daily]);
  const showToast=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2600)};
  const begin=()=>{const found=store.daily.find(x=>x.date===date);setAnswers(found?.answers||{});setDetails(found?.details||{});setPage('record')};
  const hasUnsavedChanges=()=>{const saved=store.daily.find(x=>x.date===date);return JSON.stringify(answers)!==JSON.stringify(saved?.answers||{})||JSON.stringify(details)!==JSON.stringify(saved?.details||{});};
@@ -156,7 +157,7 @@ export function App(){
   <main className="main"><header className="topbar"><span className="mobile-brand">◌ OBSERVATÓRIO</span><span className="crumb">ESPAÇO PESSOAL <i>/</i> {nav.find(x=>x[0]===page)?.[1].toUpperCase()}</span><div className="topbar-actions"><button className="theme-toggle" type="button" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} aria-label={theme==='dark'?'Ativar modo claro':'Ativar modo escuro'} title={theme==='dark'?'Ativar modo claro':'Ativar modo escuro'}><span aria-hidden="true">{theme==='dark'?'☼':'☾'}</span><span>{theme==='dark'?'Modo claro':'Modo escuro'}</span></button><span className="local-tag">● ARMAZENAMENTO LOCAL</span></div></header>
   {page==='today'&&<section className="page home-page">
   <div className="home-welcome">
-    <div><p className="kicker">SEU ESPAÇO DE OBSERVAÇÃO</p><h1>Bom ter você<br/><em>por aqui.</em></h1></div>
+    <div><p className="kicker">OBSERVATÓRIO PESSOAL</p><h1>Seu<br/><em>acompanhamento.</em></h1></div>
     <span className="home-date">{dateText(today())}</span>
   </div>
   <article className="home-checkin">
@@ -167,7 +168,7 @@ export function App(){
   <div className="home-metrics">
     <article className="home-metric"><span>REGISTROS</span><b>{store.daily.length}</b><small>dias com registro</small></article>
     <article className="home-metric"><span>ÚLTIMO REGISTRO</span><b className="home-metric-date">{latest?dateText(latest.date):'—'}</b><small>{latest?'registro mais recente':'nenhum registro ainda'}</small></article>
-    <article className="home-metric"><span>REFERÊNCIA</span><b className="home-metric-state">{store.daily.length>=14?'Em construção':'Inicial'}</b><small>{store.daily.length>=14?'Dados iniciais reunidos':'Aguardando mais observações'}</small></article>
+    <article className="home-metric"><span>REFERÊNCIA</span><b className="home-metric-state">{baselineSummary.state}</b><small>{baselineSummary.detail}</small></article>
   </div>
   <article className="home-guidance"><span className="info-mark">i</span><div><b>O que observar ao longo do tempo</b><p>O acompanhamento procura mudanças, continuidades e contextos. A ausência de registro não significa ausência de alterações, e uma referência individual não representa um estado ideal.</p></div></article>
   <div className="home-quick-links"><button onClick={()=>setPage('journal')}><span className="home-link-icon">✎</span><span><b>Escrever no caderno</b><small>Anote algo sem preencher o check-in.</small></span><span>→</span></button><button onClick={()=>setPage('more')}><span className="home-link-icon">⌘</span><span><b>Organizar acompanhamento</b><small>Blocos, privacidade, dados e medicações.</small></span><span>→</span></button></div>
