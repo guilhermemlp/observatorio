@@ -103,20 +103,33 @@ export function QuickRecord({ answers, setAnswers, details, setDetails, daily, s
               <b>{item.title}</b>
               <span>{item.question}</span>
             </div>
-            <div className="quick-scale" role="group" aria-label={item.title}>
-              {scale.map((option, index) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={selected === option}
-                  aria-label={option}
-                  className={'quick-step' + (selected === option ? ' selected' : '')}
-                  onClick={() => toggle(item.id, option)}
-                >
-                  <span>{item.labels[index]}</span>
-                  {habitualIndex === index ? <i className="habitual-dot" aria-hidden="true" /> : null}
-                </button>
-              ))}
+            <div className="quick-scale-wrap">
+              <div className="quick-scale" role="group" aria-label={item.title}>
+                <div className="quick-track" aria-hidden="true" />
+                {scale.map((option, index) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={selected === option}
+                    aria-label={item.labels[index]}
+                    title={item.labels[index]}
+                    className={'quick-step' + (selected === option ? ' selected' : '') + (habitualIndex === index ? ' habitual' : '')}
+                    onClick={() => toggle(item.id, option)}
+                  >
+                    <span className="quick-marker" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+              <div className="quick-scale-ends" aria-hidden="true">
+                <span>{item.labels[0]}</span>
+                <span>Habitual</span>
+                <span>{item.labels[4]}</span>
+              </div>
+              <div className="quick-selection" aria-live="polite">
+                {selected && selected !== extra
+                  ? <span> {item.labels[scale.indexOf(selected)]}</span>
+                  : <span className="quick-selection-hint">Toque em um ponto para registrar</span>}
+              </div>
             </div>
             <button
               type="button"
