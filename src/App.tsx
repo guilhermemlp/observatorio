@@ -1,192 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { AnswerMap, Daily, Entry, EventItem, Medication, MedicationLog, MedicationChange, CycleEntry } from './domain/types';
+import { dimensions, detailFields, eventCategories } from './domain/dimensions';
+import { validateStore, isDate, isRecord } from './domain/validation';
+import { getDimensionReference, getActiveReference, assessReferenceDrift, getObservationRuns } from './domain/reference';
+import { today, dateText } from './lib/date';
+import { Icon } from './components/Icon';
+import { useLocalStore } from './hooks/useLocalStore';
+import { usePreferences } from './hooks/usePreferences';
+import { dailyCsv, cycleCsv, backupJson, downloadFile } from './lib/exports';
+import { cycleFieldGroups } from './domain/cycle';
 
-type AnswerMap = Record<string, string>;
-type Daily = { date: string; answers: AnswerMap; details?: AnswerMap; note?: string; updatedAt: string };
-type Entry = { id: string; date: string; text: string; createdAt: string };
-type EventItem = { id:string; date:string; title:string; category:string; description:string; intensity:string; createdAt:string };
-type Medication = { id:string; name:string; dose:string; schedule:string; startDate:string; endDate:string; notes:string; createdAt:string; archivedAt?:string };
-type MedicationLog = { id:string; medicationId:string; date:string; status:string; time:string; notes:string; createdAt:string; medicationName?:string; medicationDose?:string; medicationSchedule?:string };
-type MedicationChange = { id:string; medicationId:string; recordedAt:string; previousName:string; previousDose:string; previousSchedule:string; newName:string; newDose:string; newSchedule:string };
-type CycleEntry = { id:string; date:string; cycleStartDate:string; fields:AnswerMap; updatedAt:string };
-type ReferenceSnapshot = { id:string; dimensionId:string; startDate:string; endDate:string; count:number; distribution:{option:string;count:number}[]; createdAt:string };
-type Store = { daily: Daily[]; entries: Entry[]; events?: EventItem[]; medications?: Medication[]; medicationLogs?: MedicationLog[]; medicationChanges?: MedicationChange[]; referenceSnapshots?: ReferenceSnapshot[]; cycleEntries?: CycleEntry[] };
-const KEY = 'observatorio.v1';
-const today = () => { const d = new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
-const dateText = (value: string) => new Date(value+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
-const dimensions = [
- {id:'mood',title:'Humor',hint:'Como você descreveria seu humor predominante hoje?',reading:'Acima ou abaixo do habitual descreve intensidade, não significa necessariamente melhor ou pior. Alegria, euforia, irritabilidade e tristeza podem coexistir; use os detalhes para diferenciá-las.',options:['Muito abaixo do habitual','Um pouco abaixo','Dentro do habitual','Um pouco acima','Muito acima','Variou bastante']},
- {id:'energy',title:'Energia e ativação',hint:'Como estiveram sua energia e disposição?',reading:'Energia, agitação e atividade não são a mesma coisa. Você pode ter muita energia sem inquietação, ou sentir agitação mesmo estando cansado.',options:['Muito abaixo do habitual','Um pouco abaixo','Dentro do habitual','Um pouco acima','Muito acima','Variou bastante']},
- {id:'sleep',title:'Sono',hint:'Como foi seu sono e como você se sentiu ao acordar?',reading:'A avaliação geral não substitui duração e descanso. Nos detalhes, diferencie dormir pouco por dificuldade de sono de dormir pouco sem sentir necessidade de continuar dormindo.',options:['Muito ruim','Ruim','Regular','Bom','Muito bom','Não consegui avaliar']},
- {id:'mind',title:'Pensamentos e cognição',hint:'Como esteve sua atividade mental e sua capacidade de concentração?',reading:'Pensamentos rápidos, ruminação, preocupação e dificuldade de concentração podem ter experiências diferentes. A resposta geral é apenas um resumo; detalhe o que ocorreu quando fizer sentido.',options:['Mais lenta ou difícil','Um pouco abaixo','Dentro do habitual','Mais rápida ou fluida','Muito acelerada ou intensa','Variou bastante']},
- {id:'social',title:'Comportamento e sociabilidade',hint:'Como estiveram sua interação, iniciativa e vontade de fazer coisas?',reading:'Interagir mais não significa necessariamente agir por impulso. Observe separadamente fala, iniciativa, quantidade de projetos e capacidade de concluir atividades.',options:['Muito menos que o habitual','Um pouco menos','Dentro do habitual','Um pouco mais','Muito mais','Variou bastante']},
- {id:'impulse',title:'Impulsividade e compulsividade',hint:'Como foi lidar com vontades, impulsos e busca por estímulos?',reading:'Sentir vontade, ter dificuldade para resistir e efetivamente agir são situações diferentes. Os detalhes ajudam a separar impulso percebido de comportamento realizado.',options:['Sem dificuldade relevante','Percebi vontades e consegui administrar','Tive dificuldade para resistir','Agi por impulso em algum momento','Senti perda importante de controle','Não consegui identificar']},
- {id:'recovery',title:'Recuperação',hint:'Como esteve sua vontade de consumir substâncias?',reading:'Registre apenas o que fizer sentido para você. Pensamentos, vontade, intensidade e comportamento não são equivalentes; não ter vontade registrada não permite concluir nada além disso.',options:['Não tive vontade','Pensamentos passageiros','Alguma vontade, consegui administrar','Vontade moderada, usei estratégias','Vontade intensa','Dificuldade para controlar a vontade']}
-];
-const detailFields = [{"id":"mood_emotion","dimension":"mood","label":"Além do humor predominante, o que mais esteve presente?","options":["Alegria ou satisfação","Entusiasmo ou euforia incomum","Tristeza ou desânimo","Ansiedade ou medo","Irritabilidade","Frustração","Apatia","Emoções variadas","Prefiro não detalhar"]},{"id":"mood_stability","dimension":"mood","label":"Como o humor se comportou ao longo do dia?","options":["Permaneceu relativamente estável","Oscilou um pouco","Oscilou bastante","Mudou em momentos específicos","Não percebi um padrão"]},{"id":"energy_agitation","dimension":"energy","label":"Houve agitação ou inquietação?","options":["Não","Leve","Moderada","Intensa","Houve lentificação em vez disso","Não consegui avaliar"]},{"id":"energy_activity","dimension":"energy","label":"Como ficou sua atividade ao longo do dia?","options":["Menor que o habitual","Parecida com o habitual","Maior, de forma organizada","Maior, com dificuldade de desacelerar","Alternou entre aceleração e cansaço"]},{"id":"sleep_duration","dimension":"sleep","label":"Quanto tempo você dormiu aproximadamente?","options":["Menos de 4 horas","4 a 5 horas","5 a 6 horas","6 a 7 horas","7 a 8 horas","8 a 9 horas","Mais de 9 horas","Não sei estimar"]},{"id":"sleep_rest","dimension":"sleep","label":"Ao acordar, como estava sua necessidade de continuar dormindo?","options":["Ainda precisava dormir","Acordei descansado","Dormi pouco, mas não senti necessidade de mais sono","Acordei cansado apesar de dormir bastante","Variou"]},{"id":"mind_speed","dimension":"mind","label":"Como estava a velocidade dos pensamentos?","options":["Mais lenta que o habitual","Dentro do habitual","Mais rápida, mas organizada","Muito rápida ou com ideias simultâneas","Difícil interromper ou desacelerar","Variou"]},{"id":"mind_focus","dimension":"mind","label":"Como esteve sua concentração?","options":["Mais difícil que o habitual","Dentro do habitual","Melhor que o habitual","Oscilou bastante","Não consegui avaliar"]},{"id":"impulse_urge","dimension":"impulse","label":"Quando surgiu uma vontade ou impulso, o que aconteceu?","options":["Não percebi vontades relevantes","Percebi e passou","Percebi e consegui adiar ou escolher","Fiquei pensando repetidamente na possibilidade","Tive dificuldade para resistir","Não se aplica"]},{"id":"impulse_action","dimension":"impulse","label":"Houve algum comportamento que você considera impulsivo ou repetitivo?","options":["Não","Sim, mas sem prejuízo percebido","Sim, e me arrependi depois","Sim, com sensação de perda de controle","Prefiro não detalhar"]},{"id":"social_speech","dimension":"social","label":"Como esteve sua fala e interação?","options":["Menos comunicativo que o habitual","Dentro do habitual","Mais comunicativo, sem dificuldade","Falei mais ou mais rápido que o habitual","Senti dificuldade para diminuir a fala","Variou conforme o contexto"]},{"id":"social_initiative","dimension":"social","label":"Como esteve sua iniciativa para atividades e projetos?","options":["Menor que o habitual","Dentro do habitual","Maior, mantendo organização","Comecei muitas coisas ao mesmo tempo","Tive dificuldade para concluir ou priorizar","Não se aplica"]},{"id":"recovery_trigger","dimension":"recovery","label":"O que esteve relacionado a alguma vontade de consumir?","options":["Não houve vontade","Estresse ou conflito","Solidão ou isolamento","Contato com pessoas ou lugares","Emoções difíceis","Cansaço ou alteração de rotina","Busca por prazer ou alívio","Outro contexto","Prefiro não detalhar"]},{"id":"recovery_strategy","dimension":"recovery","label":"O que você fez para lidar com isso?","options":["Não precisei usar estratégias","Conversei com alguém","Participei de grupo ou reunião","Usei ferramentas da recuperação","Mudei de ambiente ou me afastei do gatilho","Respiração, pausa ou outra prática","Procurei apoio profissional","Outra estratégia","Não consegui usar uma estratégia"]}];
-const detailOptions = new Map(detailFields.map(field=>[field.id,field.options]));
-const eventCategories = ['Trabalho','Relacionamento','Família','Saúde','Rotina','Conflito','Conquista','Estresse','Recuperação','Outro'];
-const emptyStore: Store = {daily:[],entries:[],events:[],medications:[],medicationLogs:[],cycleEntries:[]};
-const isDate = (v: unknown): v is string => { if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const [year,month,day]=v.split('-').map(Number);const parsed=new Date(Date.UTC(year,month-1,day));return parsed.getUTCFullYear()===year&&parsed.getUTCMonth()===month-1&&parsed.getUTCDate()===day; };
-const isTimestamp = (value: unknown): value is string => typeof value==='string' && value.trim().length>0 && Number.isFinite(Date.parse(value));
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-function validateStore(value: unknown): Store {
- if (!isRecord(value) || !Array.isArray(value.daily) || !Array.isArray(value.entries) || (value.events!==undefined && !Array.isArray(value.events)) || (value.medications!==undefined && !Array.isArray(value.medications)) || (value.medicationLogs!==undefined && !Array.isArray(value.medicationLogs)) || (value.medicationChanges!==undefined && !Array.isArray(value.medicationChanges)) || (value.referenceSnapshots!==undefined && !Array.isArray(value.referenceSnapshots)) || (value.cycleEntries!==undefined && !Array.isArray(value.cycleEntries))) throw new Error('Estrutura inválida');
- const daily = value.daily.map((item): Daily => {
-  if (!isRecord(item) || !isDate(item.date) || !isRecord(item.answers) || !isTimestamp(item.updatedAt)) throw new Error('Registro diário inválido');
-  const answers: AnswerMap = {};
-  for (const [key, answer] of Object.entries(item.answers)) {
-   if (!dimensions.some(d => d.id === key) || typeof answer !== 'string' || !dimensions.find(d => d.id === key)?.options.includes(answer)) throw new Error('Resposta inválida');
-   answers[key] = answer;
-  }
-  const details: AnswerMap = {};
-  if (item.details !== undefined) {
-   if (!isRecord(item.details)) throw new Error('Detalhamento inválido');
-   for (const [key, answer] of Object.entries(item.details)) {
-    const options=detailOptions.get(key);
-    if (!options || typeof answer !== 'string' || !options.includes(answer)) throw new Error('Resposta complementar inválida');
-    details[key]=answer;
-   }
-  }
-  return {date:item.date as string, answers, details, updatedAt:item.updatedAt as string};
- });
- if (new Set(daily.map(x=>x.date)).size !== daily.length) throw new Error('Há datas duplicadas nos registros');
- const entries = value.entries.map((item): Entry => {
-  if (!isRecord(item) || typeof item.id !== 'string' || !item.id.trim() || !isDate(item.date) || typeof item.text !== 'string' || !isTimestamp(item.createdAt)) throw new Error('Anotação inválida');
-  return {id:item.id, date:item.date, text:item.text, createdAt:item.createdAt as string};
- });
- const events = (value.events||[]).map((item):EventItem=>{
-  if(!isRecord(item)||typeof item.id!=='string'||!item.id.trim()||!isDate(item.date)||typeof item.title!=='string'||typeof item.category!=='string'||!eventCategories.includes(item.category)||typeof item.description!=='string'||typeof item.intensity!=='string'||!['Leve','Moderada','Intensa','Não avaliada'].includes(item.intensity)||!isTimestamp(item.createdAt)) throw new Error('Acontecimento inválido');
-  return {id:item.id,date:item.date as string,title:item.title as string,category:item.category as string,description:item.description as string,intensity:item.intensity as string,createdAt:item.createdAt as string};
- });
- const medications=(value.medications||[]).map((item):Medication=>{if(!isRecord(item)||typeof item.id!=='string'||!item.id.trim()||typeof item.name!=='string'||typeof item.dose!=='string'||typeof item.schedule!=='string'||!isDate(item.startDate)||!(item.endDate===''||isDate(item.endDate))||typeof item.notes!=='string'||!isTimestamp(item.createdAt)||(item.archivedAt!==undefined&&typeof item.archivedAt!=='string'))throw new Error('Cadastro de medicação inválido');return {id:item.id,name:item.name,dose:item.dose,schedule:item.schedule,startDate:item.startDate,endDate:item.endDate,notes:item.notes,createdAt:item.createdAt as string,...(typeof item.archivedAt==='string'?{archivedAt:item.archivedAt}:{})};});
- const medicationLogs=(value.medicationLogs||[]).map((item):MedicationLog=>{if(!isRecord(item)||typeof item.id!=='string'||!item.id.trim()||typeof item.medicationId!=='string'||!item.medicationId.trim()||!isDate(item.date)||typeof item.status!=='string'||!['Conforme prescrito','Atraso','Esquecimento','Não tomei','Não se aplica'].includes(item.status)||typeof item.time!=='string'||typeof item.notes!=='string'||!isTimestamp(item.createdAt)||['medicationName','medicationDose','medicationSchedule'].some(k=>item[k]!==undefined&&typeof item[k]!=='string'))throw new Error('Registro de tomada inválido');return {id:item.id,medicationId:item.medicationId,date:item.date,status:item.status,time:item.time,notes:item.notes,createdAt:item.createdAt as string,...(typeof item.medicationName==='string'?{medicationName:item.medicationName}:{}),...(typeof item.medicationDose==='string'?{medicationDose:item.medicationDose}:{}),...(typeof item.medicationSchedule==='string'?{medicationSchedule:item.medicationSchedule}:{})};});
- const cycleEntries=(value.cycleEntries||[]).map((item):CycleEntry=>{if(!isRecord(item)||typeof item.id!=='string'||!item.id.trim()||!isDate(item.date)||(item.cycleStartDate!==''&&(!isDate(item.cycleStartDate)||item.cycleStartDate>item.date))||!isRecord(item.fields)||!isTimestamp(item.updatedAt)||Object.values(item.fields).some(v=>typeof v!=='string')||(typeof item.fields.bleeding_end_date==='string'&&(!isDate(item.fields.bleeding_end_date)||(item.cycleStartDate!==''&&item.fields.bleeding_end_date<item.cycleStartDate)||item.fields.bleeding_end_date>item.date)))throw new Error('Registro do ciclo menstrual inválido');return {id:item.id,date:item.date,cycleStartDate:item.cycleStartDate,fields:Object.fromEntries(Object.entries(item.fields).map(([key,value])=>[key,value as string])) as AnswerMap,updatedAt:item.updatedAt};});
-  if(new Set(cycleEntries.map(x=>x.id)).size!==cycleEntries.length||new Set(cycleEntries.map(x=>x.date)).size!==cycleEntries.length)throw new Error('Há registros do ciclo duplicados');
- const referenceSnapshots=(value.referenceSnapshots||[]).map((item):ReferenceSnapshot=>{
-  if(!isRecord(item))throw new Error('Versão de referência inválida');
-  const id=typeof item.id==='string'?item.id:'';
-  const dimensionId=typeof item.dimensionId==='string'?item.dimensionId:'';
-  const startDate=isDate(item.startDate)?item.startDate:'';
-  const endDate=isDate(item.endDate)?item.endDate:'';
-  const count=Number(item.count);
-  const createdAt=typeof item.createdAt==='string'?item.createdAt:'';
-  if(!id.trim()||!dimensions.some(d=>d.id===dimensionId)||!startDate||!endDate||endDate<startDate||!Number.isInteger(count)||count<14||!isTimestamp(createdAt)||!Array.isArray(item.distribution))throw new Error('Versão de referência inválida');
-  const dimension=dimensions.find(d=>d.id===dimensionId)!;
-  const distribution=item.distribution.map((row)=>{
-   if(!isRecord(row)||typeof row.option!=='string'||!dimension.options.includes(row.option)||!Number.isInteger(Number(row.count))||Number(row.count)<0)throw new Error('Distribuição da referência inválida');
-   return {option:row.option,count:Number(row.count)};
-  });
-  if(distribution.reduce((sum,row)=>sum+row.count,0)!==count)throw new Error('Contagem da referência inválida');
-  return {id,dimensionId,startDate,endDate,count,distribution,createdAt};
- });
- const medicationChanges=(value.medicationChanges||[]).map((item):MedicationChange=>{
-  if(!isRecord(item)||typeof item.id!=='string'||!item.id.trim()||typeof item.medicationId!=='string'||!item.medicationId.trim()||!isTimestamp(item.recordedAt)||['previousName','previousDose','previousSchedule','newName','newDose','newSchedule'].some(k=>typeof item[k]!=='string'))throw new Error('Histórico de alteração de medicação inválido');
-  return {id:item.id,medicationId:item.medicationId,recordedAt:item.recordedAt as string,previousName:item.previousName as string,previousDose:item.previousDose as string,previousSchedule:item.previousSchedule as string,newName:item.newName as string,newDose:item.newDose as string,newSchedule:item.newSchedule as string};
- });
- const assertUniqueIds=(items:{id:string}[],label:string)=>{if(new Set(items.map(item=>item.id)).size!==items.length)throw new Error('Há identificadores duplicados em '+label);};
- assertUniqueIds(entries,'anotações');assertUniqueIds(events,'acontecimentos');assertUniqueIds(medications,'medicações');assertUniqueIds(medicationLogs,'registros de uso');assertUniqueIds(medicationChanges,'alterações de medicação');assertUniqueIds(referenceSnapshots,'versões de referência');assertUniqueIds(cycleEntries,'registros do ciclo menstrual');
- const medicationIds=new Set(medications.map(item=>item.id));
- if(medicationLogs.some(item=>!medicationIds.has(item.medicationId)))throw new Error('Há registros de uso sem cadastro de medicação correspondente');
- if(medicationChanges.some(item=>!medicationIds.has(item.medicationId)))throw new Error('Há alterações sem cadastro de medicação correspondente');
- return {daily, entries, events, medications, medicationLogs, medicationChanges, referenceSnapshots, cycleEntries};
-}
-function readStore(): Store {
- const raw = localStorage.getItem(KEY);
- if (!raw) return emptyStore;
- return validateStore(JSON.parse(raw));
-}
-const DB_NAME = 'observatorio-local';
-const DB_VERSION = 1;
-function openDatabase(): Promise<IDBDatabase> {
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open(DB_NAME,DB_VERSION);
-  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('state'))db.createObjectStore('state');};
-  request.onsuccess=()=>resolve(request.result);
-  request.onerror=()=>reject(request.error||new Error('Falha ao abrir banco local'));
- });
-}
-async function loadDatabase(): Promise<Store|null> {
- const db=await openDatabase();
- try { return await new Promise((resolve,reject)=>{const tx=db.transaction('state','readonly');const req=tx.objectStore('state').get('current');req.onsuccess=()=>{try{resolve(req.result===undefined?null:validateStore(req.result));}catch(e){reject(e);}};req.onerror=()=>reject(req.error);}); }
- finally { db.close(); }
-}
-async function saveDatabase(value: Store): Promise<void> {
- const db=await openDatabase();
- try { await new Promise<void>((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(value,'current');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Falha ao salvar'));tx.onabort=()=>reject(tx.error||new Error('Gravação cancelada'));}); }
- finally { db.close(); }
-}
-function getDimensionReference(daily:Daily[], dimension:typeof dimensions[number]) {
- const observations=daily.filter(item=>!!item.answers[dimension.id]).sort((a,b)=>a.date.localeCompare(b.date));
- if(observations.length===0)return {dimension,firstDate:null as string|null,endDate:null as string|null,count:0,ready:false,distribution:[] as {option:string,count:number}[]};
- let firstDate=observations[0].date;
- let end=new Date(firstDate+'T12:00:00');end.setDate(end.getDate()+27);
- let endDate=end.toISOString().slice(0,10);
- let rows=observations.filter(item=>item.date>=firstDate&&item.date<=endDate);
- let ready=rows.length>=14;
- if(!ready){
-  for(const candidate of observations){
-   const candidateEnd=new Date(candidate.date+'T12:00:00');candidateEnd.setDate(candidateEnd.getDate()+27);
-   const candidateEndDate=candidateEnd.toISOString().slice(0,10);
-   const candidateRows=observations.filter(item=>item.date>=candidate.date&&item.date<=candidateEndDate);
-   if(candidateRows.length>=14){firstDate=candidate.date;endDate=candidateEndDate;rows=candidateRows;ready=true;break;}
-  }
- }
- const distribution=dimension.options.map(option=>({option,count:rows.filter(item=>item.answers[dimension.id]===option).length})).filter(item=>item.count>0).sort((a,b)=>b.count-a.count);
- return {dimension,firstDate,endDate,count:rows.length,ready,distribution};
-}
-function getActiveReference(daily:Daily[],dimension:typeof dimensions[number],snapshots:ReferenceSnapshot[]=[]){const versions=snapshots.filter(item=>item.dimensionId===dimension.id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));const active=versions[versions.length-1];if(active)return {dimension,firstDate:active.startDate,endDate:active.endDate,count:active.count,ready:true,distribution:active.distribution,versionId:active.id,createdAt:active.createdAt,versionCount:versions.length};return {...getDimensionReference(daily,dimension),versionId:null as string|null,createdAt:null as string|null,versionCount:0};}
-function assessReferenceDrift(daily:Daily[],dimension:typeof dimensions[number],reference=getDimensionReference(daily,dimension)){
- if(!reference.ready||!reference.endDate)return {status:'building' as const,windows:0,baselineMode:null as string|null,latestMode:null as string|null};
- const sortedBaseline=[...reference.distribution].sort((a,b)=>b.count-a.count);
- const baselineMode=sortedBaseline.length>1&&sortedBaseline[0].count===sortedBaseline[1].count?null:sortedBaseline[0]?.option||null;
- if(!baselineMode)return {status:'insufficient' as const,windows:0,baselineMode:null,latestMode:null as string|null,latestCount:0,previousMode:null as string|null,previousCount:0};
- const rows=daily.filter(item=>!!item.answers[dimension.id]&&item.date>reference.endDate!).sort((a,b)=>a.date.localeCompare(b.date));
- const windows:{start:string;end:string;count:number;mode:string|null;distance:number|null}[]=[];
- let cursor=new Date(reference.endDate+'T12:00:00');cursor.setDate(cursor.getDate()+1);
- const latestDate=rows[rows.length-1]?.date;
- while(latestDate){
-  const start=cursor.toISOString().slice(0,10);
-  const endDate=new Date(cursor);endDate.setDate(endDate.getDate()+27);
-  const end=endDate.toISOString().slice(0,10);if(end>latestDate)break;
-  const sample=rows.filter(item=>item.date>=start&&item.date<=end);
-  let mode:string|null=null;let distance:number|null=null;
-  if(sample.length>=8){
-   const distribution=dimension.options.map(option=>({option,count:sample.filter(item=>item.answers[dimension.id]===option).length})).filter(x=>x.count>0).sort((a,b)=>b.count-a.count);
-   if(distribution.length===1||distribution[0].count!==distribution[1].count)mode=distribution[0]?.option||null;
-   distance=0.5*dimension.options.reduce((sum,option)=>sum+Math.abs((reference.distribution.find(x=>x.option===option)?.count||0)/reference.count-sample.filter(x=>x.answers[dimension.id]===option).length/sample.length),0);
-  }
-  windows.push({start,end,count:sample.length,mode,distance});
-  cursor.setDate(cursor.getDate()+28);
- }
- const last=windows[windows.length-1],previous=windows[windows.length-2];
- const lastValid=!!(last&&last.count>=8&&last.mode&&last.distance!==null);
- const previousValid=!!(previous&&previous.count>=8&&previous.mode&&previous.distance!==null);
- const consecutive=!!(lastValid&&previousValid);
- const sustained=!!(consecutive&&last!.mode!==baselineMode&&previous!.mode!==baselineMode&&last!.distance!>=0.35&&previous!.distance!>=0.35);
- return {status:sustained?'review' as const:consecutive?'observing' as const:'insufficient' as const,windows:windows.length,baselineMode,latestMode:last?.mode||null,latestCount:last?.count||0,previousMode:previous?.mode||null,previousCount:previous?.count||0};
-}
-function getObservationRuns(observations:Daily[],dimensionId:string){
- const ordered=[...observations].filter(item=>!!item.answers[dimensionId]).sort((a,b)=>a.date.localeCompare(b.date));
- const runs:{answer:string;firstDate:string;lastDate:string;count:number;maxGapDays:number;dates:string[]}[]=[];
- for(const item of ordered){
-  const answer=item.answers[dimensionId];
-  const current=runs[runs.length-1];
-  if(current&&current.answer===answer){
-   const previous=current.dates[current.dates.length-1];
-   const gap=Math.round((new Date(item.date+'T12:00:00').getTime()-new Date(previous+'T12:00:00').getTime())/86400000);
-   current.lastDate=item.date;current.count+=1;current.maxGapDays=Math.max(current.maxGapDays,gap);current.dates.push(item.date);
-  }else runs.push({answer,firstDate:item.date,lastDate:item.date,count:1,maxGapDays:0,dates:[item.date]});
- }
- return runs;
-}
-function Icon({name}:{name:string}) { const map:Record<string,string>={today:'◷',record:'＋',history:'⌁',journal:'▤',more:'•••',lock:'◇',check:'✓',back:'←'}; return <span aria-hidden="true" className="glyph">{map[name]||'·'}</span>; }
 type Page='today'|'record'|'history'|'journal'|'more';
 export function App(){
- const [storageWarning,setStorageWarning]=useState('');
- const [ready,setReady]=useState(false);
- const [store,setStore]=useState<Store>(()=>{try{return readStore()}catch{return emptyStore}});
- const storeRef=useRef<Store>(emptyStore);
- const writeQueue=useRef<Promise<void>>(Promise.resolve());
+ const { store, ready, storageWarning, updateStore } = useLocalStore();
+ const { theme, setTheme, optionalBlocks, setOptionalBlocks } = usePreferences();
  const [page,setPage]=useState<Page>('today');
  const [historyDays,setHistoryDays]=useState(14);
  const [historyDimension,setHistoryDimension]=useState('mood');
@@ -220,33 +47,11 @@ export function App(){
  const [medLogId,setMedLogId]=useState('');
  const [editingMedicationLogId,setEditingMedicationLogId]=useState<string|null>(null);
  const [toast,setToast]=useState('');
- const [theme,setTheme]=useState<'light'|'dark'>(()=>{try{return localStorage.getItem('observatorio.theme')==='dark'?'dark':'light'}catch{return 'light'}});
- const [optionalBlocks,setOptionalBlocks]=useState<string[]>(()=>{try{const saved=JSON.parse(localStorage.getItem('observatorio.optionalBlocks.v2')||'null');return Array.isArray(saved)?saved.filter((id:string)=>['impulse','recovery','cycle'].includes(id)):[]}catch{return []}});
  const importRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('observatorio.theme',theme)}catch{/* A preferência pode não ser persistida neste navegador. */}},[theme]);
- useEffect(()=>{try{localStorage.setItem('observatorio.optionalBlocks.v2',JSON.stringify(optionalBlocks))}catch{/* A preferência permanece nesta sessão. */}},[optionalBlocks]);
- useEffect(()=>{let active=true;(async()=>{try{const saved=await loadDatabase();if(!active)return;if(saved){storeRef.current=saved;setStore(saved);}else{const legacy=readStore();await saveDatabase(legacy);if(!active)return;storeRef.current=legacy;setStore(legacy);}setStorageWarning('');setReady(true);}catch{if(active)setStorageWarning('Não foi possível concluir a leitura/migração dos dados locais. Os dados antigos foram preservados; não limpe o armazenamento do navegador e tente recarregar o aplicativo.');}})();return()=>{active=false;}},[]);
  
  const latest=useMemo(()=>[...store.daily].sort((a,b)=>b.date.localeCompare(a.date))[0],[store.daily]);
  const standardDimensions=dimensions.slice(0,5);
  const baselineSummary=useMemo(()=>{const references=standardDimensions.map(d=>getActiveReference(store.daily,d,store.referenceSnapshots||[]));const ready=references.filter(item=>item.ready).length;const observed=references.filter(item=>item.count>0).length;return {state:ready===standardDimensions.length?'Disponível':observed===0?'Aguardando início':'Em construção',detail:ready+' de '+standardDimensions.length+' dimensões com referência individual disponível.'};},[store.daily,store.referenceSnapshots]);
- const updateStore=async(updater:(current:Store)=>Store):Promise<boolean>=>{
-  let succeeded=false;
-  const operation=writeQueue.current.then(async()=>{
-   const next=updater(storeRef.current);
-   await saveDatabase(next);
-   storeRef.current=next;
-   setStore(next);
-   try{localStorage.setItem(KEY,JSON.stringify(next));}catch{/* IndexedDB é a fonte primária. */}
-   setStorageWarning('');
-   succeeded=true;
-  });
-  writeQueue.current=operation.catch(()=>{});
-  try{await operation;return succeeded;}catch{
-   setStorageWarning('Não foi possível confirmar o salvamento no dispositivo. Os dados anteriores foram preservados; tente novamente e faça um backup quando possível.');
-   return false;
-  }
- };
  const showToast=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2600)};
  const cycleStartForDate=(targetDate:string)=>{const exact=(store.cycleEntries||[]).find(x=>x.date===targetDate);if(exact)return exact.cycleStartDate;const prior=(store.cycleEntries||[]).filter(x=>x.date<targetDate&&isDate(x.cycleStartDate)).sort((a,b)=>b.date.localeCompare(a.date))[0];return prior?.cycleStartDate||'';};
  const begin=()=>{const found=store.daily.find(x=>x.date===date);const cycle=store.cycleEntries?.find(x=>x.date===date);setAnswers(found?.answers||{});setDetails(found?.details||{});setCycleStartDate(cycle?cycle.cycleStartDate:cycleStartForDate(date));setCycleFields(cycle?.fields||{});setPage('record')};
@@ -254,20 +59,9 @@ export function App(){
  const navigate=(next:Page)=>{if(page==='record'&&next!=='record'&&hasUnsavedChanges()&&!window.confirm('Há respostas ainda não salvas. Deseja sair sem salvar?'))return;if(next==='record'){if(page!=='record')begin();return;}setPage(next);};
  const saveCycle=async()=>{if(!optionalBlocks.includes('cycle'))return;if(cycleStartDate&&cycleStartDate>date){showToast('O início do ciclo não pode ser posterior à data do registro.');return;}if(cycleFields.bleeding_end_date&&((cycleStartDate&&cycleFields.bleeding_end_date<cycleStartDate)||cycleFields.bleeding_end_date>date)){showToast('Confira a data de término do sangramento.');return;}const hasData=Object.values(cycleFields).some(value=>value.trim())||cycleStartDate!==cycleStartForDate(date);if(!hasData){showToast('Preencha ao menos um campo do ciclo antes de salvar.');return;}const item:CycleEntry={id:store.cycleEntries?.find(x=>x.date===date)?.id||crypto.randomUUID(),date,cycleStartDate,fields:cycleFields,updatedAt:new Date().toISOString()};const ok=await updateStore(s=>({...s,cycleEntries:[...(s.cycleEntries||[]).filter(x=>x.date!==date),item].sort((a,b)=>b.date.localeCompare(a.date))}));showToast(ok?'Registro do ciclo salvo':'Falha ao salvar o registro do ciclo');};
  const save=async()=>{if(Object.keys(answers).length===0){showToast('Responda ao menos uma dimensão antes de salvar.');return;}const nextRecord:Daily={date,answers,details,updatedAt:new Date().toISOString()};const ok=await updateStore(current=>({...current,daily:[...current.daily.filter(x=>x.date!==date),nextRecord].sort((a,b)=>b.date.localeCompare(a.date))}));showToast(ok?'Registro salvo neste dispositivo':'Falha ao salvar o registro');};
- const exportDailyCsv=()=>{
-  const ordered=[...store.daily].sort((a,b)=>a.date.localeCompare(b.date));
-  const columns=[{key:'date',label:'Data'},...dimensions.map(d=>({key:d.id,label:d.title})),...detailFields.map(f=>({key:f.id,label:f.label}))];
-  const cell=(value:unknown)=>{
-   let text=String(value??'');
-   if(/^[=+@\-\t\r]/.test(text))text="'"+text;
-   return '"'+text.replace(/"/g,'""')+'"';
-  };
-  const rows=[columns.map(c=>cell(c.label)).join(';'),...ordered.map(item=>columns.map(column=>cell(column.key==='date'?item.date:item.answers[column.key]??item.details?.[column.key]??'')).join(';'))];
-  const blob=new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='observatorio-registros-diarios.csv';link.click();URL.revokeObjectURL(url);
- };
- const exportCycleCsv=()=>{const items=[...(store.cycleEntries||[])].sort((a,b)=>a.date.localeCompare(b.date));if(!items.length)return;const labels=new Map(cycleFieldGroups.flatMap(group=>group.fields));const keys=[...new Set(items.flatMap(item=>Object.keys(item.fields)))];const columns:[string,string][]=[['date','Data do registro'],['cycleStartDate','Início do ciclo'],...keys.map(key=>[key,labels.get(key)||key] as [string,string])];const cell=(value:unknown)=>{let text=String(value??'');if(/^[=+\-@\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};const rows=[columns.map(column=>cell(column[1])).join(';'),...items.map(item=>columns.map(([key])=>cell(key==='date'?item.date:key==='cycleStartDate'?item.cycleStartDate:item.fields[key]||'')).join(';'))];const blob=new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='observatorio-ciclo-menstrual.csv';link.click();URL.revokeObjectURL(url);};
- const exportBackup=()=>{const blob=new Blob([JSON.stringify({format:'observatorio-backup',version:1,exportedAt:new Date().toISOString(),...store},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='observatorio-backup.json';a.click();URL.revokeObjectURL(url);};
+ const exportDailyCsv=()=>downloadFile(dailyCsv(store));
+ const exportCycleCsv=()=>{const file=cycleCsv(store);if(file)downloadFile(file);};
+ const exportBackup=()=>downloadFile(backupJson(store));
  const importBackup=async(file?:File)=>{if(!file)return;try{const data=JSON.parse(await file.text());if(!isRecord(data)||data.format!=='observatorio-backup'||data.version!==1)throw new Error('Formato não reconhecido');const restored=validateStore(data);const summary=[
   'Registros diários: '+restored.daily.length,
   'Anotações: '+restored.entries.length,
@@ -296,7 +90,6 @@ export function App(){
  const editMedicationLog=(log:MedicationLog)=>{setEditingMedicationLogId(log.id);setMedLogId(log.medicationId);setMedLogDate(log.date);setMedLogStatus(log.status);setMedLogTime(log.time);setMedLogNotes(log.notes);window.scrollTo({top:0,behavior:'smooth'});};
  const cancelMedicationLogEdit=()=>{setEditingMedicationLogId(null);setMedLogId('');setMedLogDate(today());setMedLogStatus('');setMedLogTime('');setMedLogNotes('');};
  const optionalDimensions=dimensions.filter(d=>['impulse','recovery'].includes(d.id)&&optionalBlocks.includes(d.id));
- const cycleFieldGroups=[{title:'Fase do ciclo',fields:[['cycle_phase','Fase percebida (opcional)']]},{title:'Sangramento',fields:[['bleeding_end_date','Data de término do sangramento'],['bleeding_intensity','Intensidade do sangramento'],['flow_pattern','Como o fluxo variou'],['bleeding_color','Cor'],['bleeding_odor','Odor'],['spotting','Houve escape fora da menstruação?'],['clots','Presença de coágulos']]},{title:'Dor e sintomas',fields:[['pain_types','Dores ou desconfortos (cólicas, pélvica, lombar, cabeça, mamas etc.)'],['pain_intensity','Intensidade da dor'],['symptom_intensity','Intensidade geral dos sintomas'],['symptom_impact','Impacto nas atividades, sono ou rotina'],['symptoms_before','Sintomas pré-menstruais'],['symptoms_during','Sintomas durante a menstruação'],['symptoms_after','Sintomas após a menstruação']]},{title:'Corpo e bem-estar',fields:[['cycle_mood','Humor'],['cycle_sleep','Sono'],['cycle_weight','Peso / variação percebida'],['cycle_bowel','Hábito intestinal'],['cycle_gi','Sintomas gastrointestinais'],['cycle_skin','Pele'],['cycle_hair','Cabelo']]},{title:'Atividade física',fields:[['activity_type','Tipo de atividade física'],['activity_duration','Duração da atividade'],['activity_intensity','Intensidade do treino'],['activity_performance','Desempenho e esforço percebido em relação ao habitual'],['activity_recovery','Recuperação após a atividade']]},{title:'Sexualidade, hormônios e contexto',fields:[['cycle_libido','Libido'],['cycle_sexual_activity','Atividade sexual (opcional)'],['cycle_medication','Contraceptivos, hormônios, medicações e observações'],['reproductive_context','Contexto reprodutivo relevante (opcional)']]},{title:'Outras observações',fields:[['cycle_notes','Observações livres']]}] as {title:string;fields:[string,string][]}[];
   const cycleStarts=[...new Set((store.cycleEntries||[]).map(item=>item.cycleStartDate).filter(isDate))].sort();
   const cycleIntervals=cycleStarts.slice(1).map((value,index)=>Math.round((new Date(value+'T12:00:00').getTime()-new Date(cycleStarts[index]+'T12:00:00').getTime())/86400000)).filter(value=>value>0);
   const sortedCycleIntervals=[...cycleIntervals].sort((a,b)=>a-b);

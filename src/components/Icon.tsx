@@ -1,0 +1,1 @@
+export function Icon({name}:{name:string}) { const map:Record<string,string>={today:'◷',record:'＋',history:'⌁',journal:'▤',more:'•••',lock:'◇',check:'✓',back:'←'}; return <span aria-hidden="true" className="glyph">{map[name]||'·'}</span>; }
