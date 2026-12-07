@@ -4,7 +4,7 @@ Aplicativo pessoal de autorregistro para acompanhar, ao longo do tempo, humor, e
 
 - **Aplicativo:** [observatorio-app.onrender.com](https://observatorio-app.onrender.com)
 - **Repositório:** [guilhermemlp/observatorio](https://github.com/guilhermemlp/observatorio)
-- **Branch principal:** \`main\`
+- **Branch principal:** `main`
 - **Idioma da interface:** português do Brasil
 
 > O Observatório ajuda a organizar observações pessoais e a identificar padrões descritivos. Não realiza diagnóstico, não prevê recaídas, não determina causas, não avalia a adequação de tratamentos e não recomenda iniciar, interromper ou alterar medicações.
@@ -299,11 +299,11 @@ Quando nome, dose ou frequência de um cadastro existente são alterados, o apli
 
 ### 8.1 Armazenamento local
 
-Os dados do diário são persistidos no navegador usando **IndexedDB**. O banco local utilizado pelo aplicativo chama-se \`observatorio-local\`.
+Os dados do diário são persistidos no navegador usando **IndexedDB**. O banco local utilizado pelo aplicativo chama-se `observatorio-local`.
 
-O projeto também mantém compatibilidade com dados legados em \`localStorage\`: quando não encontra um banco IndexedDB inicializado, tenta carregar os dados antigos e migrá-los para o armazenamento principal. Depois de uma gravação confirmada no IndexedDB, mantém também um espelho local para compatibilidade.
+O projeto também mantém compatibilidade com dados legados em `localStorage`: quando não encontra um banco IndexedDB inicializado, tenta carregar os dados antigos e migrá-los para o armazenamento principal. Depois de uma gravação confirmada no IndexedDB, mantém também um espelho local para compatibilidade.
 
-As preferências de interface — como tema e módulos opcionais ativos — ficam separadas do diário em \`localStorage\` e não fazem parte do backup JSON.
+As preferências de interface — como tema e módulos opcionais ativos — ficam separadas do diário em `localStorage` e não fazem parte do backup JSON.
 
 ### 8.2 O que “local-first” significa
 
@@ -339,7 +339,7 @@ As operações são manuais e ficam em **Mais → Privacidade e seus dados**.
 
 ### 9.1 Backup JSON
 
-A opção **Exportar meus dados** gera um arquivo \`observatorio-backup.json\` com:
+A opção **Exportar meus dados** gera um arquivo `observatorio-backup.json` com:
 
 - registros diários e respostas complementares;
 - anotações;
@@ -350,7 +350,7 @@ A opção **Exportar meus dados** gera um arquivo \`observatorio-backup.json\` c
 - versões fixadas de referências individuais;
 - registros do ciclo menstrual.
 
-O arquivo usa o formato \`observatorio-backup\`, versão \`1\`, e inclui a data/hora da exportação.
+O arquivo usa o formato `observatorio-backup`, versão `1`, e inclui a data/hora da exportação.
 
 ### 9.2 Restaurar backup
 
@@ -395,7 +395,7 @@ A exportação CSV diária não inclui anotações, acontecimentos ou dados de m
 
 ### Organização dos arquivos
 
-\`\`\`text
+```text
 .
 ├── .github/
 │   └── workflows/
@@ -436,20 +436,20 @@ A exportação CSV diária não inclui anotações, acontecimentos ou dados de m
 ├── package-lock.json
 ├── tsconfig.json
 └── vite.config.ts
-\`\`\`
+```
 
 Responsabilidades principais:
 
-- \`src/App.tsx\`: composição das telas, navegação e fluxos de interação.
-- \`src/components/PointScale.tsx\`: escala visual de cinco posições usada nos blocos padrão.
-- \`src/domain/dimensions.ts\`: dimensões, opções e perguntas complementares.
-- \`src/domain/cycle.ts\`: grupos de campos do módulo menstrual.
-- \`src/domain/reference.ts\`: cálculo de referências, comparação exploratória e sequências.
-- \`src/domain/validation.ts\`: validação dos dados e dos arquivos de backup.
-- \`src/storage/database.ts\`: abertura, leitura e gravação no IndexedDB, além da compatibilidade com o armazenamento legado.
-- \`src/hooks/useLocalStore.ts\`: carregamento do diário e fila de gravações para evitar sobreposição de escritas.
-- \`src/hooks/usePreferences.ts\`: tema e módulos opcionais.
-- \`src/lib/exports.ts\`: geração de backup JSON e arquivos CSV.
+- `src/App.tsx`: composição das telas, navegação e fluxos de interação.
+- `src/components/PointScale.tsx`: escala visual de cinco posições usada nos blocos padrão.
+- `src/domain/dimensions.ts`: dimensões, opções e perguntas complementares.
+- `src/domain/cycle.ts`: grupos de campos do módulo menstrual.
+- `src/domain/reference.ts`: cálculo de referências, comparação exploratória e sequências.
+- `src/domain/validation.ts`: validação dos dados e dos arquivos de backup.
+- `src/storage/database.ts`: abertura, leitura e gravação no IndexedDB, além da compatibilidade com o armazenamento legado.
+- `src/hooks/useLocalStore.ts`: carregamento do diário e fila de gravações para evitar sobreposição de escritas.
+- `src/hooks/usePreferences.ts`: tema e módulos opcionais.
+- `src/lib/exports.ts`: geração de backup JSON e arquivos CSV.
 
 ---
 
@@ -465,17 +465,17 @@ Responsabilidades principais:
 
 Clone o repositório e instale as dependências:
 
-\`\`\`bash
+```bash
 git clone https://github.com/guilhermemlp/observatorio.git
 cd observatorio
 npm ci
-\`\`\`
+```
 
 Inicie o servidor de desenvolvimento:
 
-\`\`\`bash
+```bash
 npm run dev
-\`\`\`
+```
 
 O Vite exibirá no terminal o endereço local para abrir no navegador.
 
@@ -483,32 +483,32 @@ O Vite exibirá no terminal o endereço local para abrir no navegador.
 
 | Comando | Finalidade |
 |---|---|
-| \`npm run dev\` | Inicia o servidor de desenvolvimento do Vite. |
-| \`npm run typecheck\` | Executa a verificação de tipos TypeScript sem emitir arquivos. |
-| \`npm test\` | Executa os testes automatizados com Vitest. |
-| \`npm run build\` | Verifica os tipos e gera a versão de produção em \`dist/\`. |
-| \`npm run preview\` | Serve localmente o build de produção para conferência. |
+| `npm run dev` | Inicia o servidor de desenvolvimento do Vite. |
+| `npm run typecheck` | Executa a verificação de tipos TypeScript sem emitir arquivos. |
+| `npm test` | Executa os testes automatizados com Vitest. |
+| `npm run build` | Verifica os tipos e gera a versão de produção em `dist/`. |
+| `npm run preview` | Serve localmente o build de produção para conferência. |
 
 Antes de enviar alterações, execute:
 
-\`\`\`bash
+```bash
 npm run typecheck
 npm test
 npm run build
-\`\`\`
+```
 
 ---
 
 ## 12. Testes e integração contínua
 
-O workflow \`.github/workflows/validate.yml\` executa a validação em pull requests direcionados à \`main\` e em pushes para \`main\` ou branches \`feature/**\`.
+O workflow `.github/workflows/validate.yml` executa a validação em pull requests direcionados à `main` e em pushes para `main` ou branches `feature/**`.
 
 O job usa Node.js 22 e executa, nesta ordem:
 
-1. \`npm ci\`;
-2. \`npm run typecheck\`;
-3. \`npm test\`;
-4. \`npm run build\`.
+1. `npm ci`;
+2. `npm run typecheck`;
+3. `npm test`;
+4. `npm run build`.
 
 Os testes existentes cobrem regras de referência individual, validação da estrutura dos dados e geração de exportações. Mudanças em regras de domínio, backup ou persistência devem incluir testes correspondentes.
 
@@ -518,22 +518,22 @@ Os testes existentes cobrem regras de referência individual, validação da est
 
 ### Render — ambiente principal
 
-A publicação utilizada pelo projeto é um **Render Static Site** conectado ao repositório \`guilhermemlp/observatorio\`, branch \`main\`.
+A publicação utilizada pelo projeto é um **Render Static Site** conectado ao repositório `guilhermemlp/observatorio`, branch `main`.
 
 - **URL:** [https://observatorio-app.onrender.com](https://observatorio-app.onrender.com)
-- **Comando de build configurado:** \`npm install && npm run build\`
-- **Diretório publicado:** \`dist\`
-- **Deploy automático:** habilitado para novos commits na branch \`main\`.
+- **Comando de build configurado:** `npm install && npm run build`
+- **Diretório publicado:** `dist`
+- **Deploy automático:** habilitado para novos commits na branch `main`.
 
 O Render hospeda os arquivos estáticos. Os dados pessoais registrados no aplicativo não são gravados no serviço.
 
 ### GitHub Pages — workflow alternativo
 
-O repositório também contém \`.github/workflows/deploy.yml\`, que prepara um build e tenta publicá-lo no GitHub Pages. Esse fluxo depende de o recurso Pages estar habilitado e de as permissões/configurações do repositório permitirem a publicação.
+O repositório também contém `.github/workflows/deploy.yml`, que prepara um build e tenta publicá-lo no GitHub Pages. Esse fluxo depende de o recurso Pages estar habilitado e de as permissões/configurações do repositório permitirem a publicação.
 
 O GitHub Pages não é o destino principal utilizado atualmente. A existência do workflow não significa que a publicação no Pages esteja ativa ou operacional. Para o ambiente publicado e mantido pelo projeto, utilize o endereço do Render informado acima.
 
-O Vite usa caminhos relativos (\`base: './'\`) para permitir build em domínio próprio ou em subdiretórios.
+O Vite usa caminhos relativos (`base: './'`) para permitir build em domínio próprio ou em subdiretórios.
 
 ---
 
