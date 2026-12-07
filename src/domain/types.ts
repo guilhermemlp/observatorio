@@ -1,0 +1,10 @@
+export type AnswerMap = Record<string, string>;
+export type Daily = { date: string; answers: AnswerMap; details?: AnswerMap; note?: string; updatedAt: string };
+export type Entry = { id: string; date: string; text: string; createdAt: string };
+export type EventItem = { id:string; date:string; title:string; category:string; description:string; intensity:string; createdAt:string };
+export type Medication = { id:string; name:string; dose:string; schedule:string; startDate:string; endDate:string; notes:string; createdAt:string; archivedAt?:string };
+export type MedicationLog = { id:string; medicationId:string; date:string; status:string; time:string; notes:string; createdAt:string; medicationName?:string; medicationDose?:string; medicationSchedule?:string };
+export type MedicationChange = { id:string; medicationId:string; recordedAt:string; previousName:string; previousDose:string; previousSchedule:string; newName:string; newDose:string; newSchedule:string };
+export type CycleEntry = { id:string; date:string; cycleStartDate:string; fields:AnswerMap; updatedAt:string };
+export type ReferenceSnapshot = { id:string; dimensionId:string; startDate:string; endDate:string; count:number; distribution:{option:string;count:number}[]; createdAt:string };
+export type Store = { daily: Daily[]; entries: Entry[]; events?: EventItem[]; medications?: Medication[]; medicationLogs?: MedicationLog[]; medicationChanges?: MedicationChange[]; referenceSnapshots?: ReferenceSnapshot[]; cycleEntries?: CycleEntry[] };
