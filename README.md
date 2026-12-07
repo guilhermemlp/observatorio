@@ -510,7 +510,7 @@ O job usa Node.js 22 e executa, nesta ordem:
 3. \`npm test\`;
 4. \`npm run build\`.
 
-Os testes existentes cobrem regras de referência individual, validação e migração/estrutura dos dados e geração de exportações. Mudanças em regras de domínio, backup ou persistência devem incluir testes correspondentes.
+Os testes existentes cobrem regras de referência individual, validação da estrutura dos dados e geração de exportações. Mudanças em regras de domínio, backup ou persistência devem incluir testes correspondentes.
 
 ---
 
