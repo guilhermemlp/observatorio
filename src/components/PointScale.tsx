@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 type Props = {
   options: string[];
   extraOption?: string;
