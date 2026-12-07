@@ -276,8 +276,8 @@ export function App(){
   'Registros de uso: '+(restored.medicationLogs||[]).length,
   'Alterações de medicação: '+(restored.medicationChanges||[]).length,
   'Registros do ciclo menstrual: '+(restored.cycleEntries||[]).length
- ].join('\\n');
- if(!window.confirm('Backup validado. Este arquivo contém:\\n\\n'+summary+'\\n\\nA restauração substituirá todos os dados atuais deste navegador. Exporte um backup atual antes de continuar. Deseja restaurar?'))return;if(await updateStore(()=>restored))showToast('Backup validado e restaurado');else showToast('Não foi possível restaurar o backup');}catch(error){showToast(error instanceof Error?error.message:'Não foi possível ler este backup');}finally{if(importRef.current)importRef.current.value='';}};
+ ].join('\n');
+ if(!window.confirm('Backup validado. Este arquivo contém:\n\n'+summary+'\n\nA restauração substituirá todos os dados atuais deste navegador. Exporte um backup atual antes de continuar. Deseja restaurar?'))return;if(await updateStore(()=>restored))showToast('Backup validado e restaurado');else showToast('Não foi possível restaurar o backup');}catch(error){showToast(error instanceof Error?error.message:'Não foi possível ler este backup');}finally{if(importRef.current)importRef.current.value='';}};
  const saveEntry=async()=>{if(!journalText.trim())return;const now=new Date().toISOString();const ok=await updateStore(s=>({...s,entries:editingEntryId?s.entries.map(x=>x.id===editingEntryId?{...x,date:journalDate,text:journalText.trim()}:x):[{id:crypto.randomUUID(),date:journalDate,text:journalText.trim(),createdAt:now},...s.entries]}));if(!ok){showToast('Falha ao salvar a anotação');return;}setJournalText('');setEditingEntryId(null);showToast(editingEntryId?'Anotação atualizada':'Anotação salva');};
  const editEntry=(entry:Entry)=>{setEditingEntryId(entry.id);setJournalDate(entry.date);setJournalText(entry.text);window.scrollTo({top:0,behavior:'smooth'});};
  const cancelEntryEdit=()=>{setEditingEntryId(null);setJournalText('');setJournalDate(today());};
