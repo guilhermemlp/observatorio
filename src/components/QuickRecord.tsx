@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { AnswerMap, Daily, ReferenceSnapshot } from '../domain/types';
-import { dimensions } from '../domain/dimensions';
+import { detailFields, dimensions } from '../domain/dimensions';
 import { getActiveReference } from '../domain/reference';
 
 type QuickConfig = {
@@ -39,13 +39,15 @@ const QUICK: QuickConfig[] = [
 type Props = {
   answers: AnswerMap;
   setAnswers: Dispatch<SetStateAction<AnswerMap>>;
+  details: AnswerMap;
+  setDetails: Dispatch<SetStateAction<AnswerMap>>;
   daily: Daily[];
   snapshots: ReferenceSnapshot[];
   detailsOpen: boolean;
   onToggleDetails: () => void;
 };
 
-export function QuickRecord({ answers, setAnswers, daily, snapshots, detailsOpen, onToggleDetails }: Props) {
+export function QuickRecord({ answers, setAnswers, details, setDetails, daily, snapshots, detailsOpen, onToggleDetails }: Props) {
   const toggle = (id: string, option: string) =>
     setAnswers((current) => {
       const next = { ...current };
@@ -67,7 +69,7 @@ export function QuickRecord({ answers, setAnswers, daily, snapshots, detailsOpen
           aria-expanded={detailsOpen}
           onClick={onToggleDetails}
         >
-          {detailsOpen ? 'Ocultar detalhes' : '+ Mais detalhes'}
+          {detailsOpen ? 'Ocultar todos os blocos' : 'Todos os blocos'}
         </button>
       </div>
 
@@ -110,6 +112,34 @@ export function QuickRecord({ answers, setAnswers, daily, snapshots, detailsOpen
             >
               {item.extraLabel}
             </button>
+            <details className="checkin-details">
+              <summary>
+                Detalhes adicionais
+                <span>
+                  {fieldsFor(item.id).filter((f) => details[f.id]).length
+                    ? `· ${fieldsFor(item.id).filter((f) => details[f.id]).length} preenchido(s)`
+                    : ''}
+                </span>
+              </summary>
+              <div className="detail-fields">
+                {fieldsFor(item.id).map((field) => (
+                  <label className="detail-field" key={field.id}>
+                    {field.label}
+                    <select
+                      value={details[field.id] || ''}
+                      onChange={(e) => setDetails((current) => ({ ...current, [field.id]: e.target.value }))}
+                    >
+                      <option value="">Não quero detalhar agora</option>
+                      {field.options.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+            </details>
           </div>
         );
       })}
@@ -119,6 +149,10 @@ export function QuickRecord({ answers, setAnswers, daily, snapshots, detailsOpen
       </div>
     </section>
   );
+}
+
+function fieldsFor(dimensionId: string) {
+  return detailFields.filter((field) => field.dimension === dimensionId);
 }
 
 function referenceNote(daily: Daily[], snapshots: ReferenceSnapshot[]): string {
