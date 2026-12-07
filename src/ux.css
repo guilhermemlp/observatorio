@@ -711,3 +711,20 @@ html[data-theme="dark"] .quick-track { background: #46516a; }
   .quick-extra { justify-self: start; }
   .quick-selection { text-align: left; padding-left: 4px; }
 }
+
+
+/* Escala por pontos integrada aos cartões do registro principal. */
+.point-scale-field{display:grid;gap:8px;padding:8px 2px 2px}
+.point-scale-field .quick-scale{grid-template-columns:repeat(5,minmax(0,1fr));min-height:54px}
+.point-scale-field .quick-scale-ends{font-size:10px;gap:5px}
+.point-scale-field .quick-selection{min-height:24px;padding-top:2px;font-size:12px}
+.point-scale-field .quick-extra{justify-self:start;min-height:36px;padding-inline:13px}
+.point-scale-field .quick-step{min-height:48px}
+@media(max-width:620px){
+ .point-scale-field{gap:7px;padding-inline:0}
+ .point-scale-field .quick-scale{grid-template-columns:repeat(5,minmax(0,1fr));min-height:52px}
+ .point-scale-field .quick-step{width:42px;height:44px;min-height:44px}
+ .point-scale-field .quick-scale-ends{font-size:9px;line-height:1.35}
+ .point-scale-field .quick-selection{min-height:30px;text-align:left;padding:3px 4px 0}
+ .point-scale-field .quick-extra{width:auto;justify-self:start}
+}
