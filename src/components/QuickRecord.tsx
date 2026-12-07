@@ -83,11 +83,11 @@ export function QuickRecord({ answers, setAnswers, details, setDetails, daily, s
           aria-expanded={detailsOpen}
           onClick={onToggleDetails}
         >
-          {detailsOpen ? 'Ocultar todos os blocos' : 'Todos os blocos'}
+          {detailsOpen ? 'Voltar ao registro rápido' : 'Ver todos os blocos'}
         </button>
       </div>
 
-      {QUICK.map((item) => {
+      {!detailsOpen && QUICK.map((item) => {
         const dimension = dimensions.find((d) => d.id === item.id);
         if (!dimension) return null;
         const scale = dimension.options.slice(0, 5);
@@ -158,9 +158,9 @@ export function QuickRecord({ answers, setAnswers, details, setDetails, daily, s
         );
       })}
 
-      <div className="quick-footer">
+      {!detailsOpen && <div className="quick-footer">
         <span>{referenceNote(daily, snapshots)}</span>
-      </div>
+      </div>}
     </section>
   );
 }
