@@ -1,0 +1,121 @@
+import type { Dispatch, SetStateAction } from 'react';
+import type { AnswerMap, Daily, ReferenceSnapshot } from '../domain/types';
+import { dimensions } from '../domain/dimensions';
+import { getActiveReference } from '../domain/reference';
+
+type QuickConfig = {
+  id: string;
+  title: string;
+  question: string;
+  labels: [string, string, string, string, string];
+  extraLabel: string;
+};
+
+/** Três perguntas que cabem em um toque cada. Os demais blocos ficam no modo completo. */
+const QUICK: QuickConfig[] = [
+  {
+    id: 'mood',
+    title: 'Humor',
+    question: 'Como esteve seu humor?',
+    labels: ['Muito abaixo', 'Um pouco abaixo', 'Habitual', 'Um pouco acima', 'Muito acima'],
+    extraLabel: 'Variou bastante',
+  },
+  {
+    id: 'energy',
+    title: 'Energia',
+    question: 'Como esteve sua energia?',
+    labels: ['Muito abaixo', 'Um pouco abaixo', 'Habitual', 'Um pouco acima', 'Muito acima'],
+    extraLabel: 'Variou bastante',
+  },
+  {
+    id: 'sleep',
+    title: 'Sono',
+    question: 'Como foi seu sono?',
+    labels: ['Muito ruim', 'Ruim', 'Regular', 'Bom', 'Muito bom'],
+    extraLabel: 'Não consegui avaliar',
+  },
+];
+
+type Props = {
+  answers: AnswerMap;
+  setAnswers: Dispatch<SetStateAction<AnswerMap>>;
+  daily: Daily[];
+  snapshots: ReferenceSnapshot[];
+  onFull: () => void;
+};
+
+export function QuickRecord({ answers, setAnswers, daily, snapshots, onFull }: Props) {
+  const toggle = (id: string, option: string) =>
+    setAnswers((current) => {
+      const next = { ...current };
+      if (next[id] === option) delete next[id];
+      else next[id] = option;
+      return next;
+    });
+
+  return (
+    <section className="quick-record" aria-label="Registro rápido">
+      <div className="quick-intro">
+        <span className="kicker">MODO RÁPIDO</span>
+        <p>Três toques bastam. O ponto marca o que é habitual para você.</p>
+      </div>
+
+      {QUICK.map((item) => {
+        const dimension = dimensions.find((d) => d.id === item.id);
+        if (!dimension) return null;
+        const scale = dimension.options.slice(0, 5);
+        const extra = dimension.options[5];
+        const reference = getActiveReference(daily, dimension, snapshots);
+        const habitualOption = reference.ready ? reference.distribution[0]?.option : undefined;
+        const habitualIndex = habitualOption ? scale.indexOf(habitualOption) : -1;
+        const selected = answers[item.id];
+
+        return (
+          <div className="quick-row" key={item.id}>
+            <div className="quick-row-head">
+              <b>{item.title}</b>
+              <span>{item.question}</span>
+            </div>
+            <div className="quick-scale" role="group" aria-label={item.title}>
+              {scale.map((option, index) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={selected === option}
+                  aria-label={option}
+                  className={'quick-step' + (selected === option ? ' selected' : '')}
+                  onClick={() => toggle(item.id, option)}
+                >
+                  <span>{item.labels[index]}</span>
+                  {habitualIndex === index ? <i className="habitual-dot" aria-hidden="true" /> : null}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-pressed={selected === extra}
+              className={'quick-extra' + (selected === extra ? ' selected' : '')}
+              onClick={() => toggle(item.id, extra)}
+            >
+              {item.extraLabel}
+            </button>
+          </div>
+        );
+      })}
+
+      <div className="quick-footer">
+        <span>{referenceNote(daily, snapshots)}</span>
+        <button type="button" className="text-action" onClick={onFull}>
+          Mais detalhes →
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function referenceNote(daily: Daily[], snapshots: ReferenceSnapshot[]): string {
+  const ready = dimensions.slice(0, 5).filter((d) => getActiveReference(daily, d, snapshots).ready).length;
+  return ready === 5
+    ? 'Referência individual pronta.'
+    : `Referência individual: ${ready} de 5 blocos com dados suficientes.`;
+}
