@@ -23,7 +23,7 @@ export function PointScale({ options, extraOption, selected, habitualOption, onS
     <div className="point-scale-field">
       <div className="quick-scale" role="group" aria-label="Escala de resposta">
         <div className="quick-track" aria-hidden="true" />
-        {options.map((option, index) => (
+        {options.map((option) => (
           <button
             key={option}
             type="button"
