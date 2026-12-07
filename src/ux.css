@@ -1,0 +1,63 @@
+/* Ajustes de usabilidade e acessibilidade sobre a folha principal. */
+
+.brand-mark {
+  display: block;
+  flex: none;
+  color: var(--ink);
+}
+
+.brand-symbol .brand-mark {
+  color: #c9d1ff;
+}
+
+.mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.glyph svg {
+  display: block;
+}
+
+.side-link.chosen .glyph {
+  color: #b8c3ff;
+}
+
+.bottom-nav button {
+  font-size: 11px;
+  min-height: 60px;
+}
+
+.bottom-nav button.active {
+  color: var(--ink);
+}
+
+.bottom-nav button.active .glyph {
+  color: #5265bc;
+}
+
+@media (max-width: 620px) {
+  .checkin-footer {
+    bottom: 78px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
