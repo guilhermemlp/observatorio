@@ -855,3 +855,43 @@ html[data-theme="dark"] .cycle-fields input,html[data-theme="dark"] .cycle-field
  .cycle-overview>summary{align-items:flex-start;flex-direction:column;justify-content:center;gap:4px;padding:10px 0}
  .cycle-overview>summary small{text-align:left}
 }
+
+
+/* Correção do layout desktop: a margem da navegação lateral precisa ser
+   descontada da largura do conteúdo, não somada a uma largura de 100%. */
+.main{
+  width:calc(100% - 246px);
+  max-width:calc(100% - 246px);
+  min-width:0;
+  margin-left:246px;
+  box-sizing:border-box;
+}
+.main>*{min-width:0}
+.page{width:min(1050px,89%);max-width:100%;min-width:0}
+.topbar{min-width:0;gap:16px}
+.topbar-actions{min-width:0;flex:0 1 auto}
+.home-welcome,.home-checkin,.home-section-heading,.home-metrics,
+.home-guidance,.home-quick-links{min-width:0;max-width:100%}
+.home-checkin-copy{min-width:0;overflow-wrap:anywhere}
+.home-checkin .button-primary{flex:0 0 auto}
+.home-metric,.home-quick-links>button{min-width:0}
+@media(max-width:850px){
+  .main{
+    width:calc(100% - 210px);
+    max-width:calc(100% - 210px);
+    margin-left:210px;
+  }
+  .topbar{padding-left:22px;padding-right:22px;gap:10px}
+  .topbar-actions{gap:8px}
+  .local-tag{display:none}
+  .crumb{font-size:9px;letter-spacing:.7px;white-space:nowrap}
+  .page{width:91%;max-width:100%}
+  .home-metrics,.home-quick-links{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px){
+  .main{width:100%;max-width:100%;margin:0;padding-bottom:74px}
+  .topbar{width:100%;padding-left:17px;padding-right:17px}
+  .page{width:auto;max-width:100%;margin:0;padding:30px 18px 44px}
+  .home-welcome{flex-wrap:wrap}
+  .home-checkin{width:100%;max-width:100%}
+}
