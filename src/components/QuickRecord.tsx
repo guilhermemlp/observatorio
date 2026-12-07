@@ -11,7 +11,7 @@ type QuickConfig = {
   extraLabel: string;
 };
 
-/** Três perguntas que cabem em um toque cada. Os demais blocos ficam no modo completo. */
+/** Os cinco blocos principais, em um toque cada. Os opcionais ficam em "Todos os blocos". */
 const QUICK: QuickConfig[] = [
   {
     id: 'mood',
@@ -33,6 +33,20 @@ const QUICK: QuickConfig[] = [
     question: 'Como foi seu sono?',
     labels: ['Muito ruim', 'Ruim', 'Regular', 'Bom', 'Muito bom'],
     extraLabel: 'Não consegui avaliar',
+  },
+  {
+    id: 'mind',
+    title: 'Pensamentos',
+    question: 'Como esteve sua atividade mental e concentração?',
+    labels: ['Mais lenta', 'Um pouco abaixo', 'Habitual', 'Mais rápida', 'Muito acelerada'],
+    extraLabel: 'Variou bastante',
+  },
+  {
+    id: 'social',
+    title: 'Sociabilidade',
+    question: 'Como estiveram sua interação e iniciativa?',
+    labels: ['Muito menos', 'Um pouco menos', 'Habitual', 'Um pouco mais', 'Muito mais'],
+    extraLabel: 'Variou bastante',
   },
 ];
 
@@ -61,7 +75,7 @@ export function QuickRecord({ answers, setAnswers, details, setDetails, daily, s
       <div className="quick-intro">
         <div>
           <span className="kicker">MODO RÁPIDO</span>
-          <p>Três toques bastam. O ponto marca o que é habitual para você.</p>
+          <p>Um toque por bloco. O ponto marca o que é habitual para você.</p>
         </div>
         <button
           type="button"
