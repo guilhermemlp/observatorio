@@ -1,48 +1,57 @@
 # Observatório
 
-Aplicativo pessoal, local-first e privado para registrar humor, energia, sono, pensamentos, comportamento, acontecimentos, anotações e informações de uso de medicações ao longo do tempo.
+Aplicativo pessoal, local-first e privado para acompanhar humor, energia, sono, pensamentos, comportamento e sociabilidade, impulsividade e compulsividade (opcional), recuperação (opcional), acontecimentos, anotações, medicações e ciclo menstrual (opcional).
 
-O objetivo é ajudar a observar padrões e mudanças individuais, sem diagnóstico, pontuação clínica, previsão de recaída ou recomendação de alteração terapêutica.
+O objetivo é ajudar a observar padrões e mudanças individuais e organizar informações para conversas com profissionais. O Observatório não faz diagnóstico, não prevê recaídas e não recomenda alterações terapêuticas.
 
 ## Princípios
 
-- Os registros ficam no armazenamento local do navegador (IndexedDB, com cópia legada em localStorage).
-- Não exige conta e não envia os registros para um servidor.
+- Os registros ficam no armazenamento local do navegador (IndexedDB); não são enviados para o Render ou GitHub Pages.
+- Não exige conta e não sincroniza automaticamente entre dispositivos ou navegadores.
 - Os campos são opcionais; um registro parcial é válido.
 - Os cinco blocos padrão são Humor, Energia e ativação, Sono, Pensamentos e cognição, e Comportamento e sociabilidade.
-- Impulsividade e compulsividade e Recuperação são blocos opcionais.
+- Impulsividade e compulsividade, Recuperação e Ciclo menstrual são módulos opcionais.
 - Dados ausentes não são interpretados como ausência de alterações.
-- Referências individuais são descritivas e dependem de observações suficientes por dimensão.
+- Referências individuais são descritivas, dependem de observações suficientes e não representam um estado ideal.
 - Acontecimentos, medicações e anotações são contexto; associação temporal não demonstra causalidade.
-- Exportação e restauração são manuais. Limpar os dados do navegador pode apagar o histórico.
+- Exportação e restauração de backup são manuais. Limpar os dados do navegador pode apagar o histórico.
 
-## Funcionalidades atuais
+## Funcionalidades
 
 - Check-in diário modular, com edição e datas retroativas.
-- Evolução com cobertura, distribuições de respostas e referências descritivas em construção.
-- Caderno com anotações livres e acontecimentos.
+- Evolução com cobertura, distribuições de respostas, comparação temporal e referências individuais descritivas.
+- Visão conjunta de registros, acontecimentos e alterações de cadastro de medicações, sem inferência causal.
+- Caderno com anotações livres e acontecimentos contextualizados.
 - Cadastro de medicações, registros de uso e histórico de alterações de nome, dose e frequência.
-- Arquivamento de medicações para preservar o histórico associado.
-- Gravações serializadas no IndexedDB; a interface só confirma alterações após a persistência terminar.
-- Exportação e restauração de backup JSON.
-- Temas claro e escuro e navegação responsiva.
-- Aplicativo instalável (PWA); o service worker armazena os arquivos da aplicação, não os dados pessoais.
+- Módulo opcional de ciclo menstrual, com campos descritivos e exportação própria.
+- Backup JSON com validação e restauração manual.
+- Exportação CSV dos registros diários e do ciclo menstrual.
+- Temas claro e escuro, navegação responsiva e aplicativo instalável (PWA).
+
+## Publicação
+
+O mesmo código-fonte da branch `main` é publicado em dois destinos:
+
+- **Render:** serviço Static Site conectado ao repositório e à branch `main`.
+- **GitHub Pages:** publicação automatizada pelo workflow `.github/workflows/deploy.yml` em cada push na `main`.
+
+As publicações hospedam a aplicação, não os registros pessoais. O conteúdo registrado no navegador não é compartilhado entre o endereço do Render e o GitHub Pages.
 
 ## Desenvolvimento
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run typecheck
 npm run build
 npm run preview
 ```
 
-A publicação é feita pelo serviço Static Site do Render conectado à branch `feature/early-warning-tracking`. Não existe backend de dados neste projeto.
-
 ## Dados e privacidade
 
-Os dados pessoais são mantidos no dispositivo e no perfil do navegador em que foram registrados. Celular e computador não compartilham automaticamente os dados. Exporte backups periodicamente e guarde-os em local seguro. Um arquivo de backup contém informações pessoais e deve ser tratado como dado sensível.
+Os dados pessoais ficam no dispositivo e no perfil do navegador em que foram registrados. Celular e computador não compartilham automaticamente os dados. Exporte backups periodicamente e guarde-os em local seguro. Um arquivo de backup pode conter informações pessoais e deve ser tratado como dado sensível.
+
+O service worker armazena arquivos da aplicação para permitir carregamento e uso offline; ele não armazena os registros pessoais.
 
 ## Limites
 
