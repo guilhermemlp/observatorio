@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  // Caminhos relativos: funciona igual em domínio próprio, no GitHub Pages
-  // (que serve o app em /amparo/) e em qualquer subpasta.
+  // Caminhos relativos permitem publicar em domínio próprio ou em subpastas,
+  // incluindo o caminho de projeto usado pelo GitHub Pages.
   base: './',
   plugins: [react(), tailwindcss()],
 });
