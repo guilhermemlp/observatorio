@@ -41,10 +41,11 @@ type Props = {
   setAnswers: Dispatch<SetStateAction<AnswerMap>>;
   daily: Daily[];
   snapshots: ReferenceSnapshot[];
-  onFull: () => void;
+  detailsOpen: boolean;
+  onToggleDetails: () => void;
 };
 
-export function QuickRecord({ answers, setAnswers, daily, snapshots, onFull }: Props) {
+export function QuickRecord({ answers, setAnswers, daily, snapshots, detailsOpen, onToggleDetails }: Props) {
   const toggle = (id: string, option: string) =>
     setAnswers((current) => {
       const next = { ...current };
@@ -56,8 +57,18 @@ export function QuickRecord({ answers, setAnswers, daily, snapshots, onFull }: P
   return (
     <section className="quick-record" aria-label="Registro rápido">
       <div className="quick-intro">
-        <span className="kicker">MODO RÁPIDO</span>
-        <p>Três toques bastam. O ponto marca o que é habitual para você.</p>
+        <div>
+          <span className="kicker">MODO RÁPIDO</span>
+          <p>Três toques bastam. O ponto marca o que é habitual para você.</p>
+        </div>
+        <button
+          type="button"
+          className="quick-details-toggle"
+          aria-expanded={detailsOpen}
+          onClick={onToggleDetails}
+        >
+          {detailsOpen ? 'Ocultar detalhes' : '+ Mais detalhes'}
+        </button>
       </div>
 
       {QUICK.map((item) => {
@@ -105,9 +116,6 @@ export function QuickRecord({ answers, setAnswers, daily, snapshots, onFull }: P
 
       <div className="quick-footer">
         <span>{referenceNote(daily, snapshots)}</span>
-        <button type="button" className="text-action" onClick={onFull}>
-          Mais detalhes →
-        </button>
       </div>
     </section>
   );
